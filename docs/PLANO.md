@@ -107,10 +107,10 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T8** (T) — Comandos: lista fixa (desligar, reiniciar, abrir_steam, abrir_claude) com executor injetável;
   desconhecido ou inválido é ignorado e vai para o log (`%LOCALAPPDATA%\novo-app\agente.log`).
   *Conferir:* testes de cada comando e de um comando desconhecido. (R18)
-- [ ] **T9** (T) — Abrir Steam e Claude sem elevação via `explorer.exe`; se o processo já existe, só confirmar;
+- [x] **T9** (T) — Abrir Steam e Claude sem elevação via `explorer.exe`; se o processo já existe, só confirmar;
   responder "aberto" ou erro se não aparecer em 1 min. *Conferir:* testes com processo falso + teste manual neste PC
   (`Agente --testar abrir_steam`). (R14, R15, R16, N3)
-- [ ] **T10** — Coleta de métricas: temperatura CPU/GPU, CPU %, memória %, discos (livre GB e %).
+- [x] **T10** — Coleta de métricas: temperatura CPU/GPU, CPU %, memória %, discos (livre GB e %).
   *Conferir:* `Agente --metricas` (elevado) imprime valores coerentes com o LibreHardwareMonitor. (R5)
 - [ ] **T11** — Conexão MQTT (MQTTnet, TLS 8883): reconexão, last will `pc/online=off`, publica `pc/online=on` e
   `pc/status` retido a cada 10 s cifrado, assina `pc/cmd` e responde em `pc/resp`. *Conferir:* MQTTX vê os tópicos
