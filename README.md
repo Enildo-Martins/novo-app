@@ -1,48 +1,73 @@
-# novo-app
+# Controle do PC (novo-app)
 
-Projeto novo — ideia em definição.
+Liga, acompanha e desliga o PC de casa pelo celular Android, de qualquer lugar. Um agente no Windows conversa com o
+app por um broker MQTT na nuvem (TLS e mensagens cifradas com AES-256-GCM); uma tomada inteligente Tuya com medidor
+liga o PC cortando e devolvendo a energia.
 
-![Print do app](docs/print.png)
+<img src="docs/print.png" alt="Tela inicial do app no celular" width="300">
+
+> **Versão 0.1.0:** tudo funciona com o PC ligado, mas a tomada ainda é **simulada** no app (T23 e T24 do plano).
+> Até ela chegar, o botão "Ligar" não liga o PC de verdade.
 
 ## O que faz
-- <funcionalidade>
-- <funcionalidade>
+- **Status do PC:** ligado, desligado, ligando, travado ou "sem contato desde…", com temperatura de CPU e GPU, uso de
+  CPU e memória, espaço livre no disco C: e consumo da tomada.
+- **Ligar, desligar e reiniciar** pelo celular; forçar reinício cortando a tomada quando o PC trava (com trava contra
+  cortar a energia com o Windows ligado).
+- **Modo jogo** (garante o PC ligado e a Steam aberta) e **Modo trabalho** (PC ligado e Claude aberto).
+- **Acompanhamento com o app fechado:** ao ligar, uma notificação avisa quando o PC fica pronto (até 5 min).
+- **Segurança:** só o celular pareado por QR controla o PC; comandos cifrados, com validade de 60 s e sem repetição;
+  digital ou PIN ao abrir o app e depois de 5 min fora dele.
+- **Assistente de configuração:** credenciais da tomada, calibração do limite de consumo e tempos de espera.
 
 ## Como instalar
+
+### 1. Broker MQTT
+Crie um broker gratuito no EMQX Serverless e anote endereço, usuário e senha (passo a passo em
+[docs/CONFIGURACAO.md](docs/CONFIGURACAO.md)).
+
+### 2. Agente no PC (Windows)
+Pré-requisito: [.NET SDK 10](https://dotnet.microsoft.com/download).
 ```powershell
-git clone https://github.com/<usuario>/novo-app.git
-cd novo-app
-.\scripts\Instalar.ps1
+git clone https://github.com/Enildo-Martins/novo-app.git
 ```
-
-
-Ou baixe a versão pronta em [Releases](https://github.com/<usuario>/novo-app/releases).
-
-### Instalar o agente no PC (Windows)
-Pré-requisitos: .NET SDK 10 e o broker MQTT configurado (`docs/CONFIGURACAO.md`).
 ```powershell
-.\scripts\Instalar.ps1      # pede administrador; compila, copia para %LOCALAPPDATA%\novo-app\bin e cria a tarefa
-.\scripts\Desinstalar.ps1   # remove tarefa, processo e bin\ (pergunta antes de apagar o pareamento)
+.
+ovo-app\scripts\Instalar.ps1
 ```
-O script cria a tarefa agendada "novo-app agente" (logon do usuário, privilégio elevado, reinicia se falhar),
-oferece o pareamento e a instalação do driver PawnIO (`winget install --id namazso.PawnIO -e`), e mostra como ativar o
-login automático (Sysinternals Autologon) e a opção da BIOS "Restore on AC Power Loss = Power On". O agente roda sem
-janela; log em `%LOCALAPPDATA%\novo-app\agente.log`.
+O script pede administrador, compila, copia para `%LOCALAPPDATA%
+ovo-appin` e cria a tarefa agendada
+"novo-app agente" (no logon, sem janela, reinicia se falhar). Ele também oferece o pareamento e o driver PawnIO
+(`winget install --id namazso.PawnIO -e`) e mostra como ativar o login automático (Sysinternals Autologon) e a opção
+da BIOS "Restore after AC Power Loss = Power On". Para remover: `.\scripts\Desinstalar.ps1`.
 
-Modos de linha de comando (`%LOCALAPPDATA%\novo-app\bin\Agente.exe`): `--parear` e `--mostrar-qr` abrem uma janela
-própria de console; `--versao`, `--metricas`, `--testar`, `--conectar-teste` escrevem no terminal de onde foram
-chamados (o PowerShell não espera um WinExe: para esperar, use `Start-Process -Wait`).
+Log do agente: `%LOCALAPPDATA%
+ovo-appgente.log`. Modos de linha de comando (`Agente.exe`): `--parear` e
+`--mostrar-qr` abrem uma janela própria; `--versao`, `--metricas`, `--testar` e `--conectar-teste` escrevem no
+terminal de onde foram chamados.
+
+### 3. App no celular (Android 10 ou mais novo)
+Baixe o `controle-pc-vX.Y.Z.apk` em [Releases](https://github.com/Enildo-Martins/novo-app/releases) e instale
+(permita "instalar apps desconhecidos"). Para compilar você mesmo, com o Flutter instalado:
+```powershell
+cd src\mobile; flutter build apk --release
+```
 
 ## Como usar
-<passos curtos>
+1. No PC, rode o pareamento (o instalador oferece; depois, `Agente.exe --mostrar-qr` mostra o QR de novo).
+2. Abra o app: na primeira vez ele mostra a tela "Parear com o PC"; leia o QR com a câmera. O QR dá controle total do PC: não compartilhe nem tire print.
+3. Siga o assistente (tomada, calibração e tempos). Ele pode ser aberto de novo pelo menu ⋮ → Configuração; "Parear de novo" fica no mesmo menu.
+4. Na tela inicial, use **Ligar**, **Modo jogo**, **Modo trabalho**, **Desligar** e **Reiniciar**.
 
 ## Estrutura do projeto
 | Pasta/arquivo | O que tem |
 |---|---|
-| `src/` | Código-fonte |
-| `tests/` | Testes automáticos |
-| `scripts/` | Compilar e instalar |
-| `docs/` | Ideia, pesquisa, especificação, plano e mudanças |
+| `src/Agente/` | Agente do PC em .NET 10: MQTT, protocolo cifrado, comandos, métricas, configuração e pareamento |
+| `src/Agente.Tests/` | Testes do agente (xUnit) |
+| `src/mobile/` | App Android em Flutter: `lib/nucleo` (regras), `lib/servicos` (MQTT, cofre, notificações), `lib/telas` |
+| `src/mobile/test/` | Testes do app |
+| `scripts/` | `Instalar.ps1`, `Desinstalar.ps1` e `gerar_icones.py` |
+| `docs/` | Ideia, pesquisa, especificação, plano, protocolo e guia de configuração |
 
 ## Créditos
 | Projeto / recurso | Autor | Link | Para que foi usado | Licença |
