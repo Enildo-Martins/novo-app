@@ -129,7 +129,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T14** (T) — Máquina de estados do PC: Desligado / Ligando / Ligado / Travado? / Sem contato desde HH:MM /
   Tomada sem conexão / Sem internet no celular, a partir de consumo, limite, `pc/online`, horário do último status e
   conectividade. *Conferir:* testes com `fake_async` para cada transição (3 min, 60 s). (R2, R3, R4, R6, R7, R8, R9)
-- [ ] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
+- [x] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
   cortar a tomada após consumo abaixo do limite, Forçar reinício (corta 10 s e religa), nunca cortar com o agente
   respondendo. *Conferir:* testes, incluindo tentativa de cortar com agente online (deve recusar). (R1, R10–R13, N1, N2)
 - [ ] **T16** (T) — Orquestração dos modos: liga se preciso → espera o agente → manda abrir → "Steam aberta" /
