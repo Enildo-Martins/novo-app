@@ -101,7 +101,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   adulterada, horário > 60 s e id repetido. (R19, R21)
 - [x] **T6** (T) — Mesmo envelope em Dart (`nucleo/protocolo.dart`). *Conferir:* testes com vetores gerados pelo
   agente (o Dart decifra o que o .NET cifrou e vice-versa). (R19, R21)
-- [ ] **T7** — Guia `docs/CONFIGURACAO.md` e criação (pelo Enildo) do deployment EMQX Serverless grátis com duas
+- [x] **T7** — Guia `docs/CONFIGURACAO.md` e criação (pelo Enildo) do deployment EMQX Serverless grátis com duas
   credenciais: `agente` e `celular`. *Conferir:* MQTTX (ou o agente da T11) conecta nas duas com TLS. (R21)
 
 ### C. Agente do PC
@@ -113,10 +113,10 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   (`Agente --testar abrir_steam`). (R14, R15, R16, N3)
 - [x] **T10** — Coleta de métricas: temperatura CPU/GPU, CPU %, memória %, discos (livre GB e %).
   *Conferir:* `Agente --metricas` (elevado) imprime valores coerentes com o LibreHardwareMonitor. (R5)
-- [ ] **T11** — Conexão MQTT (MQTTnet, TLS 8883): reconexão, last will `pc/online=off`, publica `pc/online=on` e
+- [x] **T11** — Conexão MQTT (MQTTnet, TLS 8883): reconexão, last will `pc/online=off`, publica `pc/online=on` e
   `pc/status` retido a cada 10 s cifrado, assina `pc/cmd` e responde em `pc/resp`. *Conferir:* MQTTX vê os tópicos
   (conteúdo cifrado); matar o agente muda `pc/online` para `off`. (R5, R6, R21)
-- [ ] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
+- [x] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
   mostra o QR (broker, credencial do celular, chave). *Conferir:* QR aparece e o arquivo de config não tem a chave em
   texto puro. (R19, R22)
 - [ ] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa

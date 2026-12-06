@@ -10,10 +10,10 @@ public static class PareamentoInterativo
     public static int Executar(ArmazemDeConfig armazem, string pastaPng, TimeSpan? validade = null)
     {
         Console.WriteLine("Pareamento do celular com este PC");
-        Console.WriteLine("Você precisa de um broker MQTT (ex.: HiveMQ Cloud) com dois usuários: um para o agente e outro para o celular.");
+        Console.WriteLine("Você precisa de um broker MQTT (ex.: EMQX Cloud Serverless) com dois usuários: um para o agente e outro para o celular.");
         Console.WriteLine();
 
-        var host = Perguntar("Host do broker (ex.: xxxx.s1.eu.hivemq.cloud)");
+        var host = Perguntar("Host do broker (ex.: xxxx.ala.us-east-1.emqxsl.com)");
         var porta = 8883;
         var usuarioAgente = Perguntar("Usuário do agente");
         var senhaAgente = Perguntar("Senha do agente", secreto: true);

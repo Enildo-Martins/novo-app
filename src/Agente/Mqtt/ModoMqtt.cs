@@ -30,7 +30,8 @@ public static class ModoMqtt
         await using var servico = new ServicoDoAgente(config, coletor, processador, log,
             TimeProvider.System, new ConexaoMqttNet());
 
-        using var parar = new CancellationTokenSource();
+        // Sem "using": o ProcessExit dispara depois do fim deste método e não pode achar o token descartado.
+        var parar = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; parar.Cancel(); };
         AppDomain.CurrentDomain.ProcessExit += (_, _) => parar.Cancel();
 
