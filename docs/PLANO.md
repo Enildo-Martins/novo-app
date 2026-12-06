@@ -91,7 +91,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T3** — Esqueleto Flutter em `src/mobile` (Android só, `applicationId` definido, minSdk 29, pt-BR, tema e
   fontes IBM Plex da direção visual), `.gitignore` de Flutter; atualizar comandos no `AGENTS.md`.
   *Conferir:* `flutter test` passa e `flutter run` abre a tela vazia no S25. (R—)
-- [ ] **T4** (G) — CI no GitHub Actions: build + testes do agente (windows-latest) e `flutter analyze` + `flutter test`
+- [x] **T4** (G) — CI no GitHub Actions: build + testes do agente (windows-latest) e `flutter analyze` + `flutter test`
   (ubuntu). *Conferir:* workflow verde num push de branch. (R—)
 
 ### B. Protocolo e segurança
