@@ -3,6 +3,7 @@ using Agente;
 using Agente.Comandos;
 using Agente.Config;
 using Agente.Metricas;
+using Agente.Mqtt;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -22,4 +23,7 @@ if (args.Contains("--parear"))
 if (args.Length >= 2 && args[0] == "--testar")
     return await TesteManual.ExecutarAsync(args[1]);
 
-return 0;
+if (args.Contains("--conectar-teste"))
+    return await ModoMqtt.ExecutarAsync(apenasTeste: true);
+
+return await ModoMqtt.ExecutarAsync(apenasTeste: false);
