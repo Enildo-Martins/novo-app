@@ -11,7 +11,7 @@ Use `/processo` para saber a próxima etapa. Bug pequeno: plan mode → corrigir
 - Compilar: `dotnet build src/Agente.slnx` e `cd src/mobile; flutter build apk --debug`
 - Testar: `dotnet test src/Agente.slnx` e `cd src/mobile; flutter test`
 - Rodar: `cd src/mobile; flutter run`
-- Instalar localmente: `scripts\Instalar.ps1`
+- Instalar o agente localmente: `scripts\Instalar.ps1` (desinstalar: `scripts\Desinstalar.ps1`); modos do exe: `--parear`, `--mostrar-qr`, `--versao`, `--metricas`, `--testar`, `--conectar-teste`
 
 ## Regras do projeto
 - Branch `feat/...` ou `fix/...`; merge na `main` só com testes passando.
