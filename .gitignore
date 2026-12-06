@@ -1,0 +1,10 @@
+# Saídas locais e segredos (a .gitignore da stack entra depois do /plano)
+app/
+out/
+bin/
+obj/
+.env
+*.p12
+*.pfx
+.vs/
+.vscode/
