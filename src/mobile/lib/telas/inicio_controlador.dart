@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../nucleo/configuracao/configuracao.dart';
 import '../nucleo/energia/controle_de_energia.dart';
 import '../nucleo/estado/estado_pc.dart';
 import '../nucleo/modos/orquestrador_de_modo.dart';
@@ -52,6 +53,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
     required this.controle,
     required this.relogio,
     required this.limiteDesligadoW,
+    this.tempos = const Tempos(),
     this.acompanhamento,
   }) {
     _agora = relogio.agora();
@@ -61,6 +63,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
       relogio: relogio,
       estadoAtual: () => _estado,
       aguardarResposta: cliente.aguardarResposta,
+      respostaLigar: tempos.respostaLigar,
     );
     _estado = _calcular();
     cliente.addListener(_aoMudarCliente);
@@ -73,6 +76,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   final ControleDeEnergia controle;
   final Relogio relogio;
   final double limiteDesligadoW;
+  final Tempos tempos;
 
   /// Acompanhamento em segundo plano (T21); null nos testes que não o usam.
   final SegundoPlano? acompanhamento;
@@ -158,6 +162,8 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
       tomadaOnline: _leitura?.online,
       consumoW: _leitura?.consumoW,
       limiteDesligadoW: limiteDesligadoW,
+      semContato: tempos.semContato,
+      respostaLigar: tempos.respostaLigar,
       ultimoStatusEm: st == null ? null : DateTime.fromMillisecondsSinceEpoch(st.ts),
       agenteOnline: cliente.agenteOnline,
       ligarPedidoEm: _ligarPedidoEm,

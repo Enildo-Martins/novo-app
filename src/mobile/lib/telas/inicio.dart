@@ -47,6 +47,7 @@ class TelaInicio extends StatelessWidget {
     required this.controlador,
     this.aoAbrirDepuracao,
     this.aoParearDeNovo,
+    this.aoAbrirConfiguracao,
   });
 
   final InicioVisao controlador;
@@ -54,6 +55,7 @@ class TelaInicio extends StatelessWidget {
   /// Só em build debug: abre a tela de depuração da tomada.
   final VoidCallback? aoAbrirDepuracao;
   final VoidCallback? aoParearDeNovo;
+  final VoidCallback? aoAbrirConfiguracao;
 
   Future<bool> _confirmar(
     BuildContext context, {
@@ -114,12 +116,18 @@ class TelaInicio extends StatelessWidget {
       appBar: AppBar(
         title: titulo,
         actions: [
-          if (aoAbrirDepuracao != null || aoParearDeNovo != null)
+          if (aoAbrirDepuracao != null || aoParearDeNovo != null || aoAbrirConfiguracao != null)
             PopupMenuButton<String>(
-              onSelected: (v) => v == 'dep' ? aoAbrirDepuracao?.call() : aoParearDeNovo?.call(),
+              onSelected: (v) => switch (v) {
+                'dep' => aoAbrirDepuracao?.call(),
+                'cfg' => aoAbrirConfiguracao?.call(),
+                _ => aoParearDeNovo?.call(),
+              },
               itemBuilder: (_) => [
                 if (kDebugMode && aoAbrirDepuracao != null)
                   const PopupMenuItem(value: 'dep', child: Text('Depuração da tomada')),
+                if (aoAbrirConfiguracao != null)
+                  const PopupMenuItem(value: 'cfg', child: Text('Configuração')),
                 if (aoParearDeNovo != null)
                   const PopupMenuItem(value: 'par', child: Text('Parear de novo')),
               ],

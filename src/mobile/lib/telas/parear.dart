@@ -6,7 +6,7 @@ import '../tema.dart';
 
 typedef ConstruirLeitor = Widget Function(void Function(String texto) aoLer);
 
-Widget _leitorCamera(void Function(String) aoLer) => MobileScanner(
+Widget lerQrCamera(void Function(String) aoLer) => MobileScanner(
       onDetect: (captura) {
         for (final b in captura.barcodes) {
           final v = b.rawValue;
@@ -23,7 +23,7 @@ class TelaParear extends StatefulWidget {
   const TelaParear({
     super.key,
     required this.aoPareado,
-    this.construirLeitor = _leitorCamera,
+    this.construirLeitor = lerQrCamera,
   });
 
   /// Chamado com a configuração válida; quem chama salva e troca de tela.

@@ -151,7 +151,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   (`dataSync`) com notificação fixa "Ligando o PC…", para sozinho ao terminar, dar erro ou em 5 min; notificação final
   "PC pronto — Steam aberta" ou o erro. *Conferir:* sair do app logo após "Modo jogo" → notificação chega; depois,
   `dumpsys` sem serviço. (R17, R17a)
-- [ ] **T22** — Assistente de primeira configuração: ler o QR do agente, credencial da Tuya e id da tomada, calibrar
+- [x] **T22** — Assistente de primeira configuração: ler o QR do agente, credencial da Tuya e id da tomada, calibrar
   o limite "desligado" (média de 30 s com o PC desligado + margem), tempos editáveis; tudo no armazenamento seguro.
   *Conferir:* app recém-instalado abre no assistente; ao final, Início funciona. (R22, N4)
 

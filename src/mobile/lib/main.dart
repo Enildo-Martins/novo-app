@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'nucleo/configuracao/configuracao.dart';
 import 'nucleo/energia/controle_de_energia.dart';
 import 'servicos/armazem_seguro.dart';
 import 'servicos/autenticacao.dart';
@@ -14,6 +15,7 @@ import 'servicos/segundo_plano.dart';
 import 'servicos/segundo_plano_android.dart';
 import 'servicos/tomada/tomada_simulada.dart';
 import 'tema.dart';
+import 'telas/assistente.dart';
 import 'telas/depuracao.dart';
 import 'telas/inicio.dart';
 import 'telas/inicio_controlador.dart';
@@ -50,7 +52,7 @@ class ControlePcApp extends StatelessWidget {
   }
 }
 
-/// Decide entre Parear e Início e monta os serviços quando há configuração.
+/// Decide entre Assistente, Parear e Início e monta os serviços quando há configuração.
 class _Raiz extends StatefulWidget {
   const _Raiz({required this.armazem});
   final ArmazemSeguro armazem;
@@ -61,6 +63,7 @@ class _Raiz extends StatefulWidget {
 
 class _RaizState extends State<_Raiz> {
   bool _carregando = true;
+  bool _assistenteConcluido = false;
   ConfigConexao? _config;
   _Servicos? _servicos;
   // Mesma instância para o Início e a Depuração (a Tuya real vem na T23).
@@ -79,17 +82,23 @@ class _RaizState extends State<_Raiz> {
     } catch (_) {
       config = null;
     }
+    var concluido = false;
+    try {
+      concluido = await widget.armazem.assistenteConcluido();
+    } catch (_) {}
     if (!mounted) return;
     if (config != null) await _montar(config);
     if (!mounted) return;
     setState(() {
       _config = config;
+      _assistenteConcluido = concluido;
       _carregando = false;
     });
   }
 
   Future<void> _montar(ConfigConexao config) async {
     final limite = await widget.armazem.lerLimiteDesligadoW();
+    final tempos = await widget.armazem.lerTempos();
     final conectividade = ConectividadePlus();
     final cliente = ClientePc(
       config: config,
@@ -120,6 +129,7 @@ class _RaizState extends State<_Raiz> {
       ),
       relogio: relogio,
       limiteDesligadoW: limite,
+      tempos: tempos,
       acompanhamento: acompanhamento,
     )..vincularCicloDeVida();
     _servicos = _Servicos(controlador, conexao, cliente, conectividade);
@@ -132,12 +142,47 @@ class _RaizState extends State<_Raiz> {
     setState(() => _config = config);
   }
 
+  /// Fim do assistente de primeira configuração: tudo já está gravado.
+  Future<void> _aoConcluirAssistente() async {
+    final config = await widget.armazem.lerConfig();
+    if (config == null) return;
+    await _montar(config);
+    if (!mounted) return;
+    setState(() {
+      _config = config;
+      _assistenteConcluido = true;
+    });
+  }
+
+  /// Menu "Configuração": reabre os passos 3 a 5 e recarrega os serviços.
+  void _abrirConfiguracao() {
+    final config = _config;
+    if (config == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (ctx) => TelaAssistente(
+        edicao: true,
+        armazem: widget.armazem,
+        tomada: _tomada,
+        aoConcluir: () async {
+          Navigator.of(ctx).pop();
+          await _servicos?.dispose();
+          _servicos = null;
+          await _montar(config);
+          if (mounted) setState(() {});
+        },
+      ),
+    ));
+  }
+
   Future<void> _parearDeNovo() async {
     await widget.armazem.apagarConfig();
     await _servicos?.dispose();
     _servicos = null;
     if (!mounted) return;
-    setState(() => _config = null);
+    setState(() {
+      _config = null;
+      _assistenteConcluido = true; // repareamento: só o QR, sem o assistente
+    });
   }
 
   @override
@@ -151,12 +196,24 @@ class _RaizState extends State<_Raiz> {
   Widget build(BuildContext context) {
     if (_carregando) return const Scaffold(body: SizedBox.shrink());
     final servicos = _servicos;
-    if (_config == null || servicos == null) {
+    final rota = rotaInicial(
+      temConfigQr: _config != null && servicos != null,
+      assistenteConcluido: _assistenteConcluido,
+    );
+    if (rota == RotaInicial.assistente) {
+      return TelaAssistente(
+        armazem: widget.armazem,
+        tomada: _tomada,
+        aoConcluir: _aoConcluirAssistente,
+      );
+    }
+    if (rota == RotaInicial.parear || servicos == null) {
       return TelaParear(aoPareado: _aoPareado);
     }
     return TelaInicio(
       controlador: servicos.controlador,
       aoParearDeNovo: _parearDeNovo,
+      aoAbrirConfiguracao: _abrirConfiguracao,
       aoAbrirDepuracao: kDebugMode
           ? () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => TelaDepuracao(tomada: _tomada)),
