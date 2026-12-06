@@ -8,7 +8,9 @@ import '../servicos/relogio_real.dart';
 const tempoParaBloquear = Duration(minutes: 5);
 
 /// Esconde o app inteiro até o usuário se autenticar (R20).
-/// Enquanto bloqueado, [child] não é construído.
+/// Enquanto bloqueado, [child] continua montado (estado, serviços e telas
+/// empilhadas se mantêm), mas fora da tela, sem toque, foco nem semântica;
+/// a tela de bloqueio fica por cima.
 class Portao extends StatefulWidget {
   const Portao({
     super.key,
@@ -69,6 +71,12 @@ class _PortaoState extends State<Portao> with WidgetsBindingObserver {
     });
   }
 
+  void _bloquear() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _bloqueado = true);
+    _pedir();
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     // O próprio pedido do sistema pode alternar o ciclo de vida; ignora enquanto ele está aberto.
@@ -82,8 +90,7 @@ class _PortaoState extends State<Portao> with WidgetsBindingObserver {
         _foiParaSegundoPlano = null;
         if (saiu == null) return;
         if (widget.relogio.agora().difference(saiu) >= tempoParaBloquear) {
-          setState(() => _bloqueado = true);
-          _pedir();
+          _bloquear();
         }
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
@@ -93,8 +100,26 @@ class _PortaoState extends State<Portao> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (!_bloqueado) return widget.child;
-    return _TelaBloqueio(semBloqueio: _semBloqueioNoAparelho, aoDesbloquear: _pedir);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: _bloqueado,
+          child: TickerMode(
+            enabled: !_bloqueado,
+            child: ExcludeFocus(
+              excluding: _bloqueado,
+              child: ExcludeSemantics(
+                excluding: _bloqueado,
+                child: IgnorePointer(ignoring: _bloqueado, child: widget.child),
+              ),
+            ),
+          ),
+        ),
+        if (_bloqueado)
+          _TelaBloqueio(semBloqueio: _semBloqueioNoAparelho, aoDesbloquear: _pedir),
+      ],
+    );
   }
 }
 

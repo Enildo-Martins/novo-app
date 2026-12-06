@@ -62,6 +62,29 @@ Future<void> _segundoPlano(WidgetTester t, _RelogioFalso rel, Duration tempo) as
   await t.pumpAndSettle();
 }
 
+class _Contador extends StatefulWidget {
+  const _Contador();
+  @override
+  State<_Contador> createState() => _ContadorState();
+}
+
+int _iniciosDoContador = 0;
+
+class _ContadorState extends State<_Contador> {
+  int toques = 0;
+  @override
+  void initState() {
+    super.initState();
+    _iniciosDoContador++;
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        onPressed: () => setState(() => toques++),
+        child: Text('toques $toques'),
+      );
+}
+
 void main() {
   testWidgets('abre bloqueado, pede autenticação e mostra o filho no sucesso', (t) async {
     final aut = _AutenticadorFalso();
@@ -73,8 +96,10 @@ void main() {
   testWidgets('falha mantém bloqueado e o botão tenta de novo', (t) async {
     final aut = _AutenticadorFalso()..aprova = false;
     await _montar(t, aut, _RelogioFalso());
-    expect(find.text('controles'), findsNothing);
-    expect(_construcoes, 0);
+    expect(find.text('controles'), findsNothing); // montado, mas fora da tela
+    expect(find.text('controles', skipOffstage: false), findsOneWidget);
+    expect(find.byType(_Contador), findsNothing);
+    expect(_construcoes, greaterThan(0)); // o filho segue montado
     expect(find.text('Controle do PC'), findsOneWidget);
     expect(find.text('Desbloqueie para continuar'), findsOneWidget);
 
@@ -116,5 +141,36 @@ void main() {
     await t.tap(find.text('Desbloquear'));
     await t.pumpAndSettle();
     expect(find.text('controles'), findsOneWidget);
+  });
+
+  testWidgets('bloqueado: nada do conteúdo aparece nem recebe toque; o estado do filho se mantém',
+      (t) async {
+    _iniciosDoContador = 0;
+    final aut = _AutenticadorFalso();
+    final rel = _RelogioFalso();
+    await t.pumpWidget(MaterialApp(
+      theme: temaEscuro,
+      home: Portao(autenticador: aut, relogio: rel, child: const _Contador()),
+    ));
+    await t.pumpAndSettle();
+    await t.tap(find.text('toques 0'));
+    await t.pump();
+    expect(find.text('toques 1'), findsOneWidget);
+
+    aut.aprova = false;
+    await _segundoPlano(t, rel, const Duration(minutes: 5));
+    expect(find.byType(_Contador), findsNothing); // fora da tela
+    expect(find.byType(_Contador, skipOffstage: false), findsOneWidget); // mas montado
+    expect(find.text('Desbloqueie para continuar'), findsOneWidget);
+    // O botão do filho não aceita toque enquanto bloqueado.
+    await t.tap(find.text('toques 1', skipOffstage: false), warnIfMissed: false);
+    await t.pump();
+    expect(find.text('toques 1', skipOffstage: false), findsOneWidget);
+
+    aut.aprova = true;
+    await t.tap(find.text('Desbloquear'));
+    await t.pumpAndSettle();
+    expect(find.text('toques 1'), findsOneWidget); // mesmo estado
+    expect(_iniciosDoContador, 1); // nunca remontou
   });
 }

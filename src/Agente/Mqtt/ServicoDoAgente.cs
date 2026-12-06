@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Threading.Channels;
 using Agente.Comandos;
 using Agente.Config;
 using Agente.Metricas;
@@ -20,6 +21,9 @@ public sealed class ServicoDoAgente : IAsyncDisposable
     private readonly IConexaoMqtt _conexao;
     private readonly string _prefixo;
     private readonly SemaphoreSlim _comandos = new(1, 1);
+    // Fila de comandos: o handler do MQTTnet só enfileira; o consumidor processa um por vez, em ordem.
+    private readonly Channel<string> _fila = Channel.CreateBounded<string>(
+        new BoundedChannelOptions(32) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });
     private TaskCompletionSource _caiu = NovoTcs();
     private CancellationToken _ctRodando;
 
@@ -63,6 +67,7 @@ public sealed class ServicoDoAgente : IAsyncDisposable
     {
         _ctRodando = ct;
         var espera = TimeSpan.FromSeconds(2);
+        var consumidor = Task.Run(() => ConsumirComandosAsync(ct), CancellationToken.None);
         try
         {
             while (!ct.IsCancellationRequested)
@@ -88,6 +93,7 @@ public sealed class ServicoDoAgente : IAsyncDisposable
         finally
         {
             await EncerrarAsync();
+            try { await consumidor; } catch (OperationCanceledException) { }
         }
     }
 
@@ -143,9 +149,26 @@ public sealed class ServicoDoAgente : IAsyncDisposable
             retido: true, qos: 0, ct);
     }
 
-    private async Task AoReceberAsync(string topico, string payload)
+    private Task AoReceberAsync(string topico, string payload)
     {
-        if (topico != TopicoCmd) return;
+        if (topico != TopicoCmd) return Task.CompletedTask;
+        if (!_fila.Writer.TryWrite(payload))
+            _log.Aviso("Fila de comandos cheia; comando descartado.");
+        return Task.CompletedTask;
+    }
+
+    private async Task ConsumirComandosAsync(CancellationToken ct)
+    {
+        try
+        {
+            await foreach (var payload in _fila.Reader.ReadAllAsync(ct))
+                await TratarComandoAsync(payload);
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task TratarComandoAsync(string payload)
+    {
         await _comandos.WaitAsync();
         try
         {

@@ -16,19 +16,31 @@ class FalsoTransporte implements TransporteMqtt {
   ParametrosTransporte? params;
   final assinados = <String>[];
   final publicados = <MensagemMqtt>[];
-  int desconexoes = 0;
+  final _quedas = StreamController<void>.broadcast();
+  int desconectou = 0;
+  int tentativas = 0;
+  bool falhaAoConectar = false;
 
   @override
   Stream<MensagemMqtt> get mensagens => _ctl.stream;
   @override
-  Future<void> conectar(ParametrosTransporte p) async => params = p;
+  Stream<void> get desconexoes => _quedas.stream;
+  @override
+  Future<void> conectar(ParametrosTransporte p) async {
+    tentativas++;
+    if (falhaAoConectar) throw StateError('sem broker');
+    params = p;
+  }
+
+  /// Simula o broker/rede derrubando a conexão.
+  void cai() => _quedas.add(null);
   @override
   void assinar(String topico, {int qos = 1}) => assinados.add(topico);
   @override
   Future<void> publicar(String topico, String texto, {int qos = 1}) async =>
       publicados.add(MensagemMqtt(topico, texto));
   @override
-  Future<void> desconectar() async => desconexoes++;
+  Future<void> desconectar() async => desconectou++;
   void chega(String t, String x) => _ctl.add(MensagemMqtt(t, x));
 }
 
@@ -68,9 +80,11 @@ void main() {
     c = ClientePc(
       config: config, transporte: tr, conectividade: net,
       agora: () => DateTime.fromMillisecondsSinceEpoch(_agora),
+      esperaReconexao: (n) => Duration(milliseconds: 20 * (n + 1)),
     );
     await c.conectar();
   });
+  tearDown(() => c.dispose());
 
   test('conectar usa TLS, clientId esperado e assina os 3 tópicos', () {
     expect(tr.params!.tls, isTrue);
@@ -136,18 +150,74 @@ void main() {
 
   test('ciclo de vida: paused desconecta, resumed conecta', () async {
     final ciclo = ConexaoPorPrimeiroPlano(c, estadoInicial: AppLifecycleState.paused);
-    final antes = tr.desconexoes;
+    final antes = tr.desconectou;
     WidgetsBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     WidgetsBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     WidgetsBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await espera();
-    expect(tr.desconexoes, greaterThan(antes));
+    expect(tr.desconectou, greaterThan(antes));
     expect(c.conectado, isFalse);
     WidgetsBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     WidgetsBinding.instance.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await espera();
     expect(c.conectado, isTrue);
     ciclo.dispose();
+  });
+
+  group('queda da conexão', () {
+    test('marca desconectado, zera agenteOnline, notifica e reconecta sozinho', () async {
+      tr.chega(c.topicoOnline, 'on');
+      await espera();
+      expect(c.agenteOnline, isTrue);
+      var avisos = 0;
+      c.addListener(() => avisos++);
+      tr.cai();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.conectado, isFalse);
+      expect(c.agenteOnline, isFalse);
+      expect(avisos, greaterThanOrEqualTo(1));
+      await espera(); // 1ª espera (20 ms) + reconexão
+      await espera();
+      expect(tr.tentativas, 2);
+      expect(c.conectado, isTrue);
+      await expectLater(c.enviar(Acao.abrirSteam), completes);
+    });
+
+    test('continua tentando com espera crescente enquanto o broker não volta', () async {
+      tr.falhaAoConectar = true;
+      tr.cai();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(c.conectado, isFalse);
+      expect(tr.tentativas, greaterThanOrEqualTo(3)); // 1 inicial + 2 ou mais retentativas
+      tr.falhaAoConectar = false;
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(c.conectado, isTrue);
+    });
+
+    test('desconectar() para as tentativas', () async {
+      tr.falhaAoConectar = true;
+      tr.cai();
+      await c.desconectar();
+      final antes = tr.tentativas;
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(tr.tentativas, antes);
+      expect(c.conectado, isFalse);
+    });
+
+    test('queda sem querer ficar conectado não reconecta', () async {
+      await c.desconectar();
+      final antes = tr.tentativas;
+      tr.cai();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(tr.tentativas, antes);
+    });
+
+    test('espera padrão cresce 2, 4, 8… até 30 s', () {
+      expect(
+        [for (var i = 0; i < 7; i++) esperaReconexaoPadrao(i).inSeconds],
+        [2, 4, 8, 16, 30, 30, 30],
+      );
+    });
   });
 
   group('ConfigConexao.fromJsonDoQr', () {

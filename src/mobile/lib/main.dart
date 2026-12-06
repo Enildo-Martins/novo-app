@@ -97,6 +97,11 @@ class _RaizState extends State<_Raiz> {
   }
 
   Future<void> _montar(ConfigConexao config) async {
+    _servicos = await _construir(config);
+  }
+
+  /// Cria os serviços sem mexer nos atuais (quem chama decide o que descartar).
+  Future<_Servicos> _construir(ConfigConexao config) async {
     final limite = await widget.armazem.lerLimiteDesligadoW();
     final tempos = await widget.armazem.lerTempos();
     final conectividade = ConectividadePlus();
@@ -132,7 +137,7 @@ class _RaizState extends State<_Raiz> {
       tempos: tempos,
       acompanhamento: acompanhamento,
     )..vincularCicloDeVida();
-    _servicos = _Servicos(controlador, conexao, cliente, conectividade);
+    return _Servicos(controlador, conexao, cliente, conectividade);
   }
 
   Future<void> _aoPareado(ConfigConexao config) async {
@@ -165,10 +170,28 @@ class _RaizState extends State<_Raiz> {
         tomada: _tomada,
         aoConcluir: () async {
           Navigator.of(ctx).pop();
-          await _servicos?.dispose();
-          _servicos = null;
-          await _montar(config);
-          if (mounted) setState(() {});
+          // Só descarta os serviços antigos depois de montar os novos.
+          final _Servicos novos;
+          try {
+            novos = await _construir(config);
+          } catch (_) {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text(
+                  'Não foi possível aplicar a nova configuração. Mantive a anterior.',
+                ),
+              ));
+            }
+            return;
+          }
+          if (!mounted) {
+            await novos.dispose();
+            return;
+          }
+          final antigos = _servicos;
+          setState(() => _servicos = novos);
+          // Depois do quadro: a tela ainda pode estar ouvindo o controlador antigo.
+          WidgetsBinding.instance.addPostFrameCallback((_) => antigos?.dispose());
         },
       ),
     ));

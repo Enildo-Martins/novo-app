@@ -33,6 +33,10 @@ class ParametrosTransporte {
 abstract interface class TransporteMqtt {
   Stream<MensagemMqtt> get mensagens;
 
+  /// Avisa quando uma conexão que estava de pé cai sem termos pedido
+  /// (troca de rede, broker derrubou). Não dispara em [desconectar].
+  Stream<void> get desconexoes;
+
   /// Lança se não conseguir conectar.
   Future<void> conectar(ParametrosTransporte p);
   void assinar(String topico, {int qos = 1});
@@ -46,9 +50,13 @@ class TransporteMqttClient implements TransporteMqtt {
   MqttServerClient? _client;
   StreamSubscription<List<MqttReceivedMessage<MqttMessage>>>? _sub;
   final _controle = StreamController<MensagemMqtt>.broadcast();
+  final _quedas = StreamController<void>.broadcast();
 
   @override
   Stream<MensagemMqtt> get mensagens => _controle.stream;
+
+  @override
+  Stream<void> get desconexoes => _quedas.stream;
 
   @override
   Future<void> conectar(ParametrosTransporte p) async {
@@ -67,6 +75,11 @@ class TransporteMqttClient implements TransporteMqtt {
       _client = null;
       throw StateError('Não foi possível conectar ao broker.');
     }
+    // Só depois de conectar: falha na tentativa é tratada pelo `throw` acima.
+    // Se este cliente já foi trocado/encerrado por nós, a queda é ignorada.
+    c.onDisconnected = () {
+      if (identical(_client, c)) _quedas.add(null);
+    };
     _sub = c.updates?.listen((lista) {
       for (final m in lista) {
         final msg = m.payload;
@@ -94,7 +107,8 @@ class TransporteMqttClient implements TransporteMqtt {
   Future<void> desconectar() async {
     await _sub?.cancel();
     _sub = null;
-    _client?.disconnect();
-    _client = null;
+    final c = _client;
+    _client = null; // antes do disconnect: o onDisconnected vê que fomos nós
+    c?.disconnect();
   }
 }

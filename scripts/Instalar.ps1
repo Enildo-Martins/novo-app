@@ -89,7 +89,10 @@ try {
         Write-Host 'Este PC ainda NÃO está pareado: o agente não conecta antes disso.' -ForegroundColor Yellow
         Write-Host 'O pareamento abre uma janela própria; tenha em mãos os dados do broker (docs\CONFIGURACAO.md).'
         if (Perguntar 'Rodar o pareamento agora?') {
-            Start-Process -FilePath $ExeFinal -ArgumentList '--parear' -WorkingDirectory $PastaBin -Wait
+            # Sem -Wait: no PowerShell 5.1 ele espera a árvore inteira (inclusive o visualizador de imagem do QR).
+            $p = Start-Process -FilePath $ExeFinal -ArgumentList '--parear' -WorkingDirectory $PastaBin -PassThru
+            $p.WaitForExit()
+            if ($p.ExitCode -ne 0) { Write-Host "O pareamento terminou com erro (código $($p.ExitCode))." -ForegroundColor Yellow }
         }
         else {
             Write-Host "Depois, rode:  & '$ExeFinal' --parear"
