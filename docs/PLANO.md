@@ -104,7 +104,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   credenciais: `agente` e `celular`. *Conferir:* MQTTX (ou o agente da T11) conecta nas duas com TLS. (R21)
 
 ### C. Agente do PC
-- [ ] **T8** (T) — Comandos: lista fixa (desligar, reiniciar, abrir_steam, abrir_claude) com executor injetável;
+- [x] **T8** (T) — Comandos: lista fixa (desligar, reiniciar, abrir_steam, abrir_claude) com executor injetável;
   desconhecido ou inválido é ignorado e vai para o log (`%LOCALAPPDATA%\novo-app\agente.log`).
   *Conferir:* testes de cada comando e de um comando desconhecido. (R18)
 - [ ] **T9** (T) — Abrir Steam e Claude sem elevação via `explorer.exe`; se o processo já existe, só confirmar;
