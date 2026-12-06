@@ -3,7 +3,7 @@
 Versão 1. Atende R5, R6, R18, R19 e R21. Decisões no [PLANO.md](PLANO.md).
 
 ## Transporte
-- Broker MQTT (HiveMQ Cloud) com TLS na porta 8883 e usuário/senha próprios para o agente e para o celular.
+- Broker MQTT (EMQX Cloud Serverless) com TLS na porta 8883 e usuário/senha próprios para o agente e para o celular.
 - O conteúdo de toda mensagem, exceto `online`, vai cifrado e autenticado com uma **chave compartilhada** de 32 bytes
   (AES-256-GCM). Quem não tem a chave não lê nem forja mensagens, mesmo com a senha do broker.
 
