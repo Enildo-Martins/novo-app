@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Update="Protocolo/vetores.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Protocolo/vetores_dart.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

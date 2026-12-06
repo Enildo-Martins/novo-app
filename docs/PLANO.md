@@ -98,7 +98,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T5** (T) — Protocolo em `docs/PROTOCOLO.md` (tópicos, JSON de status/comando/resposta, envelope AES-256-GCM
   com horário e id) e implementação no agente. *Conferir:* testes — cifra/decifra; recusa chave errada, mensagem
   adulterada, horário > 60 s e id repetido. (R19, R21)
-- [ ] **T6** (T) — Mesmo envelope em Dart (`nucleo/protocolo.dart`). *Conferir:* testes com vetores gerados pelo
+- [x] **T6** (T) — Mesmo envelope em Dart (`nucleo/protocolo.dart`). *Conferir:* testes com vetores gerados pelo
   agente (o Dart decifra o que o .NET cifrou e vice-versa). (R19, R21)
 - [ ] **T7** — Guia `docs/CONFIGURACAO.md` e criação (pelo Enildo) do cluster HiveMQ Cloud grátis com duas
   credenciais: `agente` e `celular`. *Conferir:* MQTTX (ou o agente da T11) conecta nas duas com TLS. (R21)

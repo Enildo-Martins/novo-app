@@ -39,4 +39,17 @@ public class VetoresTests
             Assert.Equal(v["texto"], texto);
         }
     }
+
+    [Fact]
+    public void VetorGeradoPeloDart_AbreNoDotNet()
+    {
+        var caminho = Path.Combine(AppContext.BaseDirectory, "Protocolo", "vetores_dart.json");
+        var vetores = JsonSerializer.Deserialize<List<Dictionary<string, string>>>(File.ReadAllText(caminho))!;
+        Assert.NotEmpty(vetores);
+        foreach (var v in vetores)
+        {
+            Assert.True(Envelope.TentarAbrir(Chave.DeBase64(v["chave"]), v["topico"], v["envelope"], out var texto));
+            Assert.Equal(v["texto"], texto);
+        }
+    }
 }

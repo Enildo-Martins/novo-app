@@ -1,0 +1,8 @@
+[
+  {
+    "chave": "GfU7aHVmVgxwzRaDpbkvrOPYpEAJNJh7V9cMsMYTzac=",
+    "topico": "controlepc/0123456789abcdef/cmd",
+    "envelope": "{\"v\":1,\"n\":\"V7+sbe3CqWI1XmOO\",\"c\":\"ssbZk9MmGyVm22eQy+JfA/qkD8j38HZ1BBG6V778hd9GXA0dPT3HaeAFo6NSpvhizDwAc41xCSXKLoZUpwZFBE6vawSvJIbw61XipLSLLc2ynqHwRR3XJ4BGk0WNsg6aJ3Ep\"}",
+    "texto": "{\"id\":\"5e6f7a8b-1c2d-4e3f-9a0b-1c2d3e4f5a6b\",\"ts\":1765030010000,\"acao\":\"reiniciar\"}"
+  }
+]
