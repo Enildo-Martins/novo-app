@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'nucleo/energia/controle_de_energia.dart';
 import 'servicos/armazem_seguro.dart';
+import 'servicos/autenticacao.dart';
 import 'servicos/conectividade.dart';
 import 'servicos/mqtt/cliente_pc.dart';
 import 'servicos/mqtt/config_conexao.dart';
@@ -14,16 +15,18 @@ import 'tema.dart';
 import 'telas/depuracao.dart';
 import 'telas/inicio.dart';
 import 'telas/inicio_controlador.dart';
+import 'telas/portao.dart';
 import 'telas/parear.dart';
 
 void main() {
-  runApp(ControlePcApp(armazem: ArmazemSeguro()));
+  runApp(ControlePcApp(armazem: ArmazemSeguro(), autenticador: AutenticadorLocal()));
 }
 
 class ControlePcApp extends StatelessWidget {
-  const ControlePcApp({super.key, required this.armazem});
+  const ControlePcApp({super.key, required this.armazem, required this.autenticador});
 
   final ArmazemSeguro armazem;
+  final Autenticador autenticador;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +38,11 @@ class ControlePcApp extends StatelessWidget {
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // No builder para cobrir também as telas empilhadas (ex.: Depuração).
+      builder: (context, child) => Portao(
+        autenticador: autenticador,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: _Raiz(armazem: armazem),
     );
   }
