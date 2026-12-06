@@ -23,6 +23,29 @@ public static class PareamentoInterativo
         var config = Pareamento.CriarNovo(host, porta, usuarioAgente, senhaAgente, usuarioCelular, senhaCelular);
         armazem.Salvar(config);
 
+        MostrarQr(config, pastaPng, validade);
+        Console.WriteLine("Pareamento concluído.");
+        return 0;
+    }
+
+    /// <summary><c>--mostrar-qr</c>: mostra de novo o QR da config já salva, sem trocar chave nem senhas.</summary>
+    public static int MostrarQrExistente(ArmazemDeConfig armazem, string pastaPng, TimeSpan? validade = null)
+    {
+        var config = armazem.Carregar();
+        if (config is null)
+        {
+            Console.Error.WriteLine("Agente não pareado: rode --parear");
+            return 2;
+        }
+        MostrarQr(config, pastaPng, validade);
+        return 0;
+    }
+
+    /// <summary>
+    /// Mostra o QR só como imagem (não no console, para não ficar no histórico do terminal) e apaga a imagem depois.
+    /// </summary>
+    private static void MostrarQr(ConfigAgente config, string pastaPng, TimeSpan? validade)
+    {
         var json = Pareamento.JsonDoQr(config);
         using var gerador = new QRCodeGenerator();
         using var dados = gerador.CreateQrCode(json, QRCodeGenerator.ECCLevel.M);
@@ -32,8 +55,7 @@ public static class PareamentoInterativo
         File.WriteAllBytes(png, new PngByteQRCode(dados).GetGraphic(12));
 
         Console.WriteLine();
-        Console.WriteLine(new AsciiQRCode(dados).GetGraphic(1, drawQuietZones: true));
-        Console.WriteLine("Este QR dá controle total do PC. Feche-o depois de ler no celular.");
+        Console.WriteLine("Este QR dá controle total do PC. Não tire print; feche a imagem depois de ler no celular.");
         Console.WriteLine($"Imagem: {png}");
         try { Process.Start(new ProcessStartInfo(png) { UseShellExecute = true }); }
         catch (Exception e) { Console.WriteLine($"Não consegui abrir a imagem sozinho ({e.Message}); abra o arquivo acima."); }
@@ -43,8 +65,7 @@ public static class PareamentoInterativo
         try { Task.Run(Console.ReadLine).Wait(espera); }
         finally { try { File.Delete(png); } catch (IOException) { } }
 
-        Console.WriteLine("Imagem do QR apagada. Pareamento concluído.");
-        return 0;
+        Console.WriteLine("Imagem do QR apagada.");
     }
 
     private static string Perguntar(string pergunta, bool secreto = false)

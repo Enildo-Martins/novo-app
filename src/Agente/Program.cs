@@ -20,6 +20,9 @@ if (args.Length >= 1 && args[0] == "--metricas")
 if (args.Contains("--parear"))
     return PareamentoInterativo.Executar(new ArmazemDeConfig(), ArmazemDeConfig.PastaPadrao);
 
+if (args.Contains("--mostrar-qr"))
+    return PareamentoInterativo.MostrarQrExistente(new ArmazemDeConfig(), ArmazemDeConfig.PastaPadrao);
+
 if (args.Length >= 2 && args[0] == "--testar")
     return await TesteManual.ExecutarAsync(args[1]);
 
