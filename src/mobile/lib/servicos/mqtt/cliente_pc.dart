@@ -21,9 +21,17 @@ class DesconectadoException implements Exception {
   String toString() => 'Sem conexão com o broker.';
 }
 
+/// O que a tela precisa do cliente do PC (permite trocar por um falso nos testes).
+abstract interface class FontePc implements Listenable, CanalDeComandos {
+  StatusPc? get ultimoStatus;
+  bool get agenteOnline;
+  bool get temInternet;
+  Future<Resposta?> aguardarResposta(String id, Duration limite);
+}
+
 /// Cliente MQTT do app para um PC. Só deve ficar conectado com o app em
 /// primeiro plano (ver [ConexaoPorPrimeiroPlano]).
-class ClientePc extends ChangeNotifier implements CanalDeComandos {
+class ClientePc extends ChangeNotifier implements FontePc {
   ClientePc({
     required this.config,
     required this._transporte,
@@ -65,8 +73,11 @@ class ClientePc extends ChangeNotifier implements CanalDeComandos {
   bool get conectado => _conectado;
 
   /// Dica do tópico `online`; falso quando desconectado.
+  @override
   bool get agenteOnline => _agenteOnline;
+  @override
   StatusPc? get ultimoStatus => _validador.ultimoStatus;
+  @override
   bool get temInternet => _conectividade.temInternet;
 
   String _clientId() {
@@ -169,6 +180,7 @@ class ClientePc extends ChangeNotifier implements CanalDeComandos {
   }
 
   /// Espera a resposta ao comando [id]; devolve null se expirar.
+  @override
   Future<Resposta?> aguardarResposta(String id, Duration limite) async {
     final c = _pendentes[id];
     if (c == null) return null;
