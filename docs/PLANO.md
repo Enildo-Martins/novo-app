@@ -119,7 +119,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
   mostra o QR (broker, credencial do celular, chave). *Conferir:* QR aparece e o arquivo de config não tem a chave em
   texto puro. (R19, R22)
-- [ ] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa
+- [x] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa
   agendada no logon com privilégio elevado, confere/instala o PawnIO, e mostra como ativar o login automático
   (Sysinternals Autologon) e "Restore on AC Power Loss = Power On". *Conferir:* reiniciar o PC → agente aparece
   online no MQTTX sem abrir nada. (R23)
