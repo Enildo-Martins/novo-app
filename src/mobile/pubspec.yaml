@@ -38,6 +38,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cryptography: ^2.9.0
+  mqtt_client: ^10.14.0
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:
