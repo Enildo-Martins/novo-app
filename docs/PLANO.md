@@ -11,7 +11,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 | Agente do PC | **.NET 10**, app de console sem janela (`WinExe`) | Stack principal do Enildo; SDK já instalado. |
 | Sensores do PC | [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib) 0.9.x (MPL-2.0) com driver **PawnIO** | Temperatura de CPU e GPU de qualquer fabricante. Versões novas usam PawnIO em vez do WinRing0, que o Defender bloqueia. |
 | Discos e memória | `DriveInfo` e LibreHardwareMonitor | Nativo, sem dependência extra. |
-| Mensagens | Broker **MQTT HiveMQ Cloud Serverless** (grátis: 100 conexões, 10 GB/mês, TLS na porta 8883) | O PC conecta para fora (contorna o CGNAT da Claro); sem servidor próprio, sem custo. |
+| Mensagens | Broker **MQTT EMQX Cloud Serverless** (grátis: 1 milhão de minutos de sessão/mês, TLS na porta 8883, usuário/senha) | O PC conecta para fora (contorna o CGNAT da Claro); sem servidor próprio, sem custo. |
 | MQTT nos dois lados | [MQTTnet](https://github.com/dotnet/MQTTnet) (MIT) no PC, [mqtt_client](https://pub.dev/packages/mqtt_client) (MIT) no app | Bibliotecas maduras, com TLS e "last will". |
 | Criptografia ponta a ponta | AES-256-GCM: `System.Security.Cryptography.AesGcm` no PC, [cryptography](https://pub.dev/packages/cryptography) (Apache-2.0) no app | Garante o R19 mesmo se a senha do broker vazar (ver Decisões). |
 | Tomada | **API de nuvem da Tuya** (OpenAPI v1, assinatura HMAC-SHA256) via `http` | Único jeito de ligar o PC de fora com a tomada Tuya. Fica atrás de uma interface para poder trocar. |
@@ -24,7 +24,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 ```
  Celular (Flutter)                    Nuvem                         Casa
 ┌──────────────────┐   TLS    ┌───────────────────┐   TLS    ┌──────────────────────┐
-│ UI (Início,      │◄────────►│ HiveMQ Cloud      │◄────────►│ Agente .NET (PC)     │
+│ UI (Início,      │◄────────►│ EMQX Serverless   │◄────────►│ Agente .NET (PC)     │
 │ Configuração)    │  MQTT    │ pc/status (retido)│  MQTT    │ métricas a cada 10 s │
 │ Núcleo (estado,  │          │ pc/online (LWT)   │          │ comandos da lista    │
 │ regras, modos)   │          │ pc/cmd, pc/resp   │          │ fixa → log           │
@@ -49,7 +49,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 | Decisão | Alternativa descartada | Motivo |
 |---|---|---|
 | Agente próprio pequeno em .NET | HASS.Agent.NET10 configurado | O HASS.Agent é grande, configurado por tela (não fica no Git), tem comandos personalizáveis (lista não fixa) e formato do Home Assistant. Um agente de ~4 comandos é mais simples de auditar (R18). |
-| Cifrar e autenticar toda mensagem com AES-GCM e chave compartilhada (pareada por QR) | Confiar só no usuário/senha do broker | O plano grátis do HiveMQ não garante permissão por tópico; com a chave, só o meu celular manda comando válido (R19), e o broker não lê o conteúdo. |
+| Cifrar e autenticar toda mensagem com AES-GCM e chave compartilhada (pareada por QR) | Confiar só no usuário/senha do broker | Não depende de permissão por tópico no broker; com a chave, só o meu celular manda comando válido (R19), e o broker não lê o conteúdo. |
 | Comando com horário e id; agente recusa > 60 s ou id repetido | Comando sem proteção contra repetição | Evita reenviar um "desligar" capturado. |
 | Estado "ligado" pelo `pc/online` com last will | Só pelo horário do último status | O broker avisa na hora quando o agente cai; o horário cobre o "Sem contato desde" (R6). |
 | Status publicado sempre a cada 10 s, retido | Agente só publica quando o app pede | Mais simples; ~130 MB/mês, longe dos 10 GB. O app mostra o último na hora em que abre. |
@@ -59,6 +59,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 | Forçar reinício (corta 10 s e religa) roda no serviço de segundo plano | Só na tela | Se o app fechar no meio, o PC ficaria sem energia. Conta como "ligar" para o R17a. |
 | Agente roda no logon, elevado, por tarefa agendada | Serviço do Windows | Serviço roda na sessão 0 e não abre Steam/Claude na área de trabalho; logon automático garante a sessão. |
 | Abrir Claude por `shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude` e Steam por `steam://open/main`, via `explorer.exe` | Caminho do .exe | Claude é pacote MSIX (sem caminho fixo); `explorer.exe` abre sem herdar a elevação do agente. IDs configuráveis. |
+| Broker EMQX Serverless (decidido em 2026-12-06) | HiveMQ Cloud Serverless | O plano grátis do HiveMQ é encerrado em 2026-12-31 e o Starter custa ~US$ 249/mês. O protocolo é MQTT puro: trocar de broker só muda endereço e senhas. |
 | Estado da tela com `ChangeNotifier` | Riverpod/Bloc | Duas telas; menos dependência. |
 
 ## Direção visual
@@ -100,37 +101,39 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   adulterada, horário > 60 s e id repetido. (R19, R21)
 - [x] **T6** (T) — Mesmo envelope em Dart (`nucleo/protocolo.dart`). *Conferir:* testes com vetores gerados pelo
   agente (o Dart decifra o que o .NET cifrou e vice-versa). (R19, R21)
-- [ ] **T7** — Guia `docs/CONFIGURACAO.md` e criação (pelo Enildo) do cluster HiveMQ Cloud grátis com duas
+- [x] **T7** — Guia `docs/CONFIGURACAO.md` e criação (pelo Enildo) do deployment EMQX Serverless grátis com duas
   credenciais: `agente` e `celular`. *Conferir:* MQTTX (ou o agente da T11) conecta nas duas com TLS. (R21)
 
 ### C. Agente do PC
-- [ ] **T8** (T) — Comandos: lista fixa (desligar, reiniciar, abrir_steam, abrir_claude) com executor injetável;
+- [x] **T8** (T) — Comandos: lista fixa (desligar, reiniciar, abrir_steam, abrir_claude) com executor injetável;
   desconhecido ou inválido é ignorado e vai para o log (`%LOCALAPPDATA%\novo-app\agente.log`).
   *Conferir:* testes de cada comando e de um comando desconhecido. (R18)
-- [ ] **T9** (T) — Abrir Steam e Claude sem elevação via `explorer.exe`; se o processo já existe, só confirmar;
+- [x] **T9** (T) — Abrir Steam e Claude sem elevação via `explorer.exe`; se o processo já existe, só confirmar;
   responder "aberto" ou erro se não aparecer em 1 min. *Conferir:* testes com processo falso + teste manual neste PC
   (`Agente --testar abrir_steam`). (R14, R15, R16, N3)
-- [ ] **T10** — Coleta de métricas: temperatura CPU/GPU, CPU %, memória %, discos (livre GB e %).
+- [x] **T10** — Coleta de métricas: temperatura CPU/GPU, CPU %, memória %, discos (livre GB e %).
   *Conferir:* `Agente --metricas` (elevado) imprime valores coerentes com o LibreHardwareMonitor. (R5)
-- [ ] **T11** — Conexão MQTT (MQTTnet, TLS 8883): reconexão, last will `pc/online=off`, publica `pc/online=on` e
+- [x] **T11** — Conexão MQTT (MQTTnet, TLS 8883): reconexão, last will `pc/online=off`, publica `pc/online=on` e
   `pc/status` retido a cada 10 s cifrado, assina `pc/cmd` e responde em `pc/resp`. *Conferir:* MQTTX vê os tópicos
   (conteúdo cifrado); matar o agente muda `pc/online` para `off`. (R5, R6, R21)
-- [ ] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
+- [x] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
   mostra o QR (broker, credencial do celular, chave). *Conferir:* QR aparece e o arquivo de config não tem a chave em
   texto puro. (R19, R22)
 - [ ] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa
   agendada no logon com privilégio elevado, confere/instala o PawnIO, e mostra como ativar o login automático
   (Sysinternals Autologon) e "Restore on AC Power Loss = Power On". *Conferir:* reiniciar o PC → agente aparece
   online no MQTTX sem abrir nada. (R23)
+  *Pendência da T12:* o agente virou `Exe` para o `--parear` ter console; voltar a `WinExe` e abrir console só no
+  `--parear` (`AllocConsole`), senão aparece uma janela preta a cada logon.
 
 ### D. App Android — núcleo
-- [ ] **T14** (T) — Máquina de estados do PC: Desligado / Ligando / Ligado / Travado? / Sem contato desde HH:MM /
+- [x] **T14** (T) — Máquina de estados do PC: Desligado / Ligando / Ligado / Travado? / Sem contato desde HH:MM /
   Tomada sem conexão / Sem internet no celular, a partir de consumo, limite, `pc/online`, horário do último status e
   conectividade. *Conferir:* testes com `fake_async` para cada transição (3 min, 60 s). (R2, R3, R4, R6, R7, R8, R9)
-- [ ] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
+- [x] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
   cortar a tomada após consumo abaixo do limite, Forçar reinício (corta 10 s e religa), nunca cortar com o agente
   respondendo. *Conferir:* testes, incluindo tentativa de cortar com agente online (deve recusar). (R1, R10–R13, N1, N2)
-- [ ] **T16** (T) — Orquestração dos modos: liga se preciso → espera o agente → manda abrir → "Steam aberta" /
+- [x] **T16** (T) — Orquestração dos modos: liga se preciso → espera o agente → manda abrir → "Steam aberta" /
   "Claude aberto" ou erro em 1 min. *Conferir:* testes com agente e tomada falsos. (R14, R15, R16, N3)
 
 ### E. App Android — serviços e telas
