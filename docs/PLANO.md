@@ -132,7 +132,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
   cortar a tomada após consumo abaixo do limite, Forçar reinício (corta 10 s e religa), nunca cortar com o agente
   respondendo. *Conferir:* testes, incluindo tentativa de cortar com agente online (deve recusar). (R1, R10–R13, N1, N2)
-- [ ] **T16** (T) — Orquestração dos modos: liga se preciso → espera o agente → manda abrir → "Steam aberta" /
+- [x] **T16** (T) — Orquestração dos modos: liga se preciso → espera o agente → manda abrir → "Steam aberta" /
   "Claude aberto" ou erro em 1 min. *Conferir:* testes com agente e tomada falsos. (R14, R15, R16, N3)
 
 ### E. App Android — serviços e telas
