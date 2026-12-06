@@ -147,7 +147,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   *Conferir:* percorrer todos os estados com a tomada simulada e o agente real; abrir em até 2 s. (R1–R16)
 - [x] **T20** — Bloqueio com digital/PIN (`local_auth`) ao abrir e ao voltar após 5 min em segundo plano.
   *Conferir:* no S25, abrir pede digital; voltar em < 5 min não pede; após 5 min pede. (R20)
-- [ ] **T21** — Acompanhamento em segundo plano após Ligar/modo/Forçar reinício: serviço em primeiro plano
+- [x] **T21** — Acompanhamento em segundo plano após Ligar/modo/Forçar reinício: serviço em primeiro plano
   (`dataSync`) com notificação fixa "Ligando o PC…", para sozinho ao terminar, dar erro ou em 5 min; notificação final
   "PC pronto — Steam aberta" ou o erro. *Conferir:* sair do app logo após "Modo jogo" → notificação chega; depois,
   `dumpsys` sem serviço. (R17, R17a)

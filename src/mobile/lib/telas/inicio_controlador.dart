@@ -9,6 +9,7 @@ import '../nucleo/protocolo/modelos.dart';
 import '../nucleo/tomada/leitura_tomada.dart';
 import '../servicos/conectividade.dart';
 import '../servicos/mqtt/cliente_pc.dart';
+import '../servicos/segundo_plano.dart';
 
 /// Intervalo de leitura da tomada (só em primeiro plano).
 const Duration intervaloLeituraTomada = Duration(seconds: 10);
@@ -51,6 +52,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
     required this.controle,
     required this.relogio,
     required this.limiteDesligadoW,
+    this.acompanhamento,
   }) {
     _agora = relogio.agora();
     _orquestrador = OrquestradorDeModo(
@@ -72,6 +74,9 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   final Relogio relogio;
   final double limiteDesligadoW;
 
+  /// Acompanhamento em segundo plano (T21); null nos testes que não o usam.
+  final SegundoPlano? acompanhamento;
+
   late final OrquestradorDeModo _orquestrador;
   StreamSubscription<bool>? _subInternet;
   AppLifecycleListener? _ciclo;
@@ -84,6 +89,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   EtapaModo? _etapa;
   bool _ocupado = false;
   bool _descartado = false;
+  bool _emModo = false; // o modo avisa sozinho quando termina
 
   /// Há timers rodando (app em primeiro plano).
   bool get ativo => _timerTomada != null;
@@ -126,6 +132,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   }
 
   void primeiroPlano() {
+    acompanhamento?.voltouAoPrimeiroPlano();
     if (_descartado || ativo) return;
     _timerTomada = Timer.periodic(intervaloLeituraTomada, (_) => _lerTomada());
     _timerRelogio = Timer.periodic(const Duration(seconds: 1), (_) => _recalcular());
@@ -133,6 +140,11 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   }
 
   void segundoPlano() {
+    _pararTimers();
+    acompanhamento?.foiParaSegundoPlano();
+  }
+
+  void _pararTimers() {
     _timerTomada?.cancel();
     _timerRelogio?.cancel();
     _timerTomada = null;
@@ -160,6 +172,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
     if (e.estado == EstadoPc.ligado && _ligarPedidoEm != null) {
       _ligarPedidoEm = null;
       e = _calcular();
+      if (!_emModo) acompanhamento?.concluir(); // R17: PC ligou
     }
     _estado = e;
     notifyListeners();
@@ -205,10 +218,14 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
 
   @override
   Future<MensagemAcao> ligar() => _executar(() async {
+        acompanhamento?.iniciarAcao();
         final antes = _ligarPedidoEm;
         _ligarPedidoEm = relogio.agora();
         final r = await controle.ligar(_estado);
-        if (!r.ok) _ligarPedidoEm = antes;
+        if (!r.ok) {
+          _ligarPedidoEm = antes;
+          acompanhamento?.falhar(r.mensagem);
+        }
         _recalcular();
         return _de(r, 'Ligando o PC…');
       });
@@ -231,10 +248,13 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
 
   @override
   Future<MensagemAcao> forcarReinicio({required bool confirmado}) => _executar(() async {
+        acompanhamento?.iniciarAcao();
         final r = await controle.forcarReinicio(_estado, confirmado: confirmado);
         if (r.ok) {
           _ligarPedidoEm = relogio.agora(); // religou: espera o PC voltar
           _recalcular();
+        } else {
+          acompanhamento?.falhar(r.mensagem);
         }
         return _de(r, 'Tomada religada. Aguardando o PC…');
       });
@@ -246,6 +266,19 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   Future<MensagemAcao> modoTrabalho() => _modo(Modo.trabalho);
 
   Future<MensagemAcao> _modo(Modo modo) => _executar(() async {
+        acompanhamento?.iniciarAcao(textoPronto: 'PC pronto — ${modo.textoConcluido}');
+        _emModo = true;
+        try {
+          return await _rodarModo(modo);
+        } catch (e) {
+          acompanhamento?.falhar('Erro inesperado.');
+          rethrow;
+        } finally {
+          _emModo = false;
+        }
+      });
+
+  Future<MensagemAcao> _rodarModo(Modo modo) async {
         if (_estado.estado == EstadoPc.desligado) {
           _ligarPedidoEm = relogio.agora();
         }
@@ -256,14 +289,22 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
           if (etapa.tipo == TipoEtapa.erro) _ligarPedidoEm = null;
           _recalcular();
         }
-        if (ultima == null) return const MensagemAcao('Nada a fazer.');
+        if (ultima == null) {
+          acompanhamento?.concluir();
+          return const MensagemAcao('Nada a fazer.');
+        }
+        if (ultima.tipo == TipoEtapa.erro) {
+          acompanhamento?.falhar(ultima.texto);
+        } else {
+          acompanhamento?.concluir();
+        }
         return MensagemAcao(ultima.texto, erro: ultima.tipo == TipoEtapa.erro);
-      });
+  }
 
   @override
   void dispose() {
     _descartado = true;
-    segundoPlano();
+    _pararTimers();
     _ciclo?.dispose();
     _subInternet?.cancel();
     cliente.removeListener(_aoMudarCliente);

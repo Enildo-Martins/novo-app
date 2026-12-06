@@ -10,6 +10,8 @@ import 'servicos/mqtt/config_conexao.dart';
 import 'servicos/mqtt/ciclo_de_vida.dart';
 import 'servicos/mqtt/transporte_mqtt.dart';
 import 'servicos/relogio_real.dart';
+import 'servicos/segundo_plano.dart';
+import 'servicos/segundo_plano_android.dart';
 import 'servicos/tomada/tomada_simulada.dart';
 import 'tema.dart';
 import 'telas/depuracao.dart';
@@ -94,7 +96,17 @@ class _RaizState extends State<_Raiz> {
       transporte: TransporteMqttClient(),
       conectividade: conectividade,
     );
-    final conexao = ConexaoPorPrimeiroPlano(cliente);
+    final servico = ServicoPrimeiroPlanoAndroid();
+    final acompanhamento = SegundoPlano(
+      servico: servico,
+      notificador: NotificadorFinalAndroid(),
+      aoIniciarAcao: servico.garantirPermissao,
+      aoEncerrarEmSegundoPlano: cliente.desconectar, // R17a
+    );
+    final conexao = ConexaoPorPrimeiroPlano(
+      cliente,
+      manterConectado: () => acompanhamento.acompanhando,
+    );
     const relogio = RelogioReal();
     final controlador = InicioControlador(
       cliente: cliente,
@@ -108,6 +120,7 @@ class _RaizState extends State<_Raiz> {
       ),
       relogio: relogio,
       limiteDesligadoW: limite,
+      acompanhamento: acompanhamento,
     )..vincularCicloDeVida();
     _servicos = _Servicos(controlador, conexao, cliente, conectividade);
   }
