@@ -48,7 +48,7 @@ chamados (o PowerShell não espera um WinExe: para esperar, use `Start-Process -
 | Projeto / recurso | Autor | Link | Para que foi usado | Licença |
 |---|---|---|---|---|
 | [MQTTnet](https://github.com/dotnet/MQTTnet) | .NET Foundation e colaboradores (Christian Kratky) | https://github.com/dotnet/MQTTnet | Cliente MQTT do agente do PC | MIT |
-| [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Colaboradores do LibreHardwareMonitor (derivado do Open Hardware Monitor, de Michael Möller) | https://github.com/LibreHardwareMonitor/LibreHardwareMonitor | Leitura de temperatura, consumo e carga de CPU/GPU | MPL-2.0 |
+| [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Colaboradores do LibreHardwareMonitor (derivado do Open Hardware Monitor, de Michael Möller) | https://github.com/LibreHardwareMonitor/LibreHardwareMonitor | Leitura de temperatura e uso de CPU/GPU e memória | MPL-2.0 |
 | [QRCoder](https://github.com/codebude/QRCoder) | Raffael Herrmann | https://github.com/codebude/QRCoder | Gerar o QR de pareamento no PC | MIT |
 | [System.Security.Cryptography.ProtectedData](https://www.nuget.org/packages/System.Security.Cryptography.ProtectedData) | Microsoft (dotnet/runtime) | https://github.com/dotnet/runtime | Proteger o `config.dat` com DPAPI | MIT |
 | [PawnIO](https://github.com/namazso/PawnIO) | namazso | https://github.com/namazso/PawnIO | Driver que o LibreHardwareMonitorLib usa para ler sensores; instalado à parte (winget), não vem no repositório | GPL-2.0 no repositório (ver link para o driver) |
@@ -57,9 +57,9 @@ chamados (o PowerShell não espera um WinExe: para esperar, use `Start-Process -
 | [connectivity_plus](https://pub.dev/packages/connectivity_plus) | Flutter Community | https://github.com/fluttercommunity/plus_plugins | Detectar se o celular está sem rede | BSD-3-Clause |
 | [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage) | Julian Steenbakker e colaboradores | https://github.com/mogol/flutter_secure_storage | Guardar a chave e as credenciais no cofre do Android | BSD-3-Clause |
 | [mobile_scanner](https://pub.dev/packages/mobile_scanner) | Julian Steenbakker | https://github.com/juliansteenbakker/mobile_scanner | Ler o QR de pareamento com a câmera | BSD-3-Clause |
-| [local_auth](https://pub.dev/packages/local_auth) | Equipe do Flutter | https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth | Biometria/bloqueio de tela para ações sensíveis | BSD-3-Clause |
-| [flutter_foreground_task](https://pub.dev/packages/flutter_foreground_task) | Dev-hwang | https://github.com/Dev-hwang/flutter_foreground_task | Serviço em primeiro plano para manter a conexão e os alertas | MIT |
-| [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) | Michael Bui | https://github.com/MaikuB/flutter_local_notifications | Notificações de alerta (PC offline, temperatura alta) | BSD-3-Clause |
+| [local_auth](https://pub.dev/packages/local_auth) | Equipe do Flutter | https://github.com/flutter/packages/tree/main/packages/local_auth/local_auth | Pedir digital ou PIN ao abrir o app e após 5 min fora dele | BSD-3-Clause |
+| [flutter_foreground_task](https://pub.dev/packages/flutter_foreground_task) | Dev-hwang | https://github.com/Dev-hwang/flutter_foreground_task | Serviço em primeiro plano enquanto o PC liga com o app fechado (até 5 min) | MIT |
+| [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) | Michael Bui | https://github.com/MaikuB/flutter_local_notifications | Notificação final "PC pronto" ou do erro ao ligar | BSD-3-Clause |
 | [IBM Plex](https://github.com/IBM/plex) (Sans e Mono) | IBM Corp. | https://github.com/IBM/plex | Fontes do app | SIL OFL 1.1 |
 | Ícone do app (monitor com botão de ligar e Wi-Fi) | Enildo Martins | `src/mobile/assets/icone/icone.png` | Ícone do app e das notificações (gerados por `scripts/gerar_icones.py`) | Do autor do projeto |
 | [EMQX Cloud](https://www.emqx.com/en/cloud) | EMQX | https://www.emqx.com/en/cloud | Broker MQTT na nuvem (serviço, não é código incluído) | Termos de serviço do EMQX Cloud |
