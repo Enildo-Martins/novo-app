@@ -115,6 +115,7 @@ public class ServicoDoAgenteTests : IAsyncLifetime
         await Espera(() => _conexao.Assinaturas.Count == 1);
         await _conexao.Receber(Pre + "cmd", Cmd("c1", "desligar"));
 
+        await Espera(() => Pubs(Pre + "resp").Count == 1 && _exec.Chamadas.Count == 1);
         var r = Pubs(Pre + "resp").Single();
         Assert.False(r.Retido);
         Assert.Equal(1, r.Qos);
@@ -132,8 +133,30 @@ public class ServicoDoAgenteTests : IAsyncLifetime
         await Espera(() => _conexao.Assinaturas.Count == 1);
         await _conexao.Receber(Pre + "cmd", "lixo");
         await _conexao.Receber(Pre + "cmd", Cmd("c2", "formatar"));
-        Assert.Empty(Pubs(Pre + "resp"));
-        Assert.Empty(_exec.Chamadas);
+        // Um comando válido depois prova que os dois anteriores já passaram pela fila (processada em ordem).
+        await _conexao.Receber(Pre + "cmd", Cmd("c3", "desligar"));
+        await Espera(() => _exec.Chamadas.Count == 1);
+        // Só o comando válido gerou resposta e execução; o lixo e a ação desconhecida não geraram nada.
+        Assert.Single(Pubs(Pre + "resp"));
+        Assert.Equal(new[] { "desligar" }, _exec.Chamadas);
+    }
+
+    [Fact]
+    public async Task Handler_NaoBloqueiaEnquantoComandoLentoProcessa()
+    {
+        var liberar = new TaskCompletionSource<ResultadoAbrir>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _exec.AbrirSteam = _ => liberar.Task;
+        Iniciar();
+        await Espera(() => _conexao.Assinaturas.Count == 1);
+
+        // Se o handler esperasse o app abrir, esta chamada nunca retornaria.
+        await _conexao.Receber(Pre + "cmd", Cmd("s1", "abrir_steam")).WaitAsync(TimeSpan.FromSeconds(2));
+        await _conexao.Receber(Pre + "cmd", Cmd("d1", "desligar")).WaitAsync(TimeSpan.FromSeconds(2));
+        await Espera(() => _exec.Chamadas.Contains("steam"));
+        Assert.DoesNotContain("desligar", _exec.Chamadas); // ordem: um comando por vez
+
+        liberar.SetResult(ResultadoAbrir.Ok);
+        await Espera(() => Pubs(Pre + "resp").Count == 2 && _exec.Chamadas.Contains("desligar"));
     }
 
     [Fact]
@@ -243,7 +266,12 @@ public class ServicoDoAgenteTests : IAsyncLifetime
         public List<string> Chamadas { get; } = [];
         public Task DesligarAsync() { Chamadas.Add("desligar"); return Task.CompletedTask; }
         public Task ReiniciarAsync() { Chamadas.Add("reiniciar"); return Task.CompletedTask; }
-        public Task<ResultadoAbrir> AbrirSteamAsync(CancellationToken ct) { Chamadas.Add("steam"); return Task.FromResult(ResultadoAbrir.Ok); }
+        public Func<CancellationToken, Task<ResultadoAbrir>>? AbrirSteam;
+        public Task<ResultadoAbrir> AbrirSteamAsync(CancellationToken ct)
+        {
+            lock (Chamadas) Chamadas.Add("steam");
+            return AbrirSteam is null ? Task.FromResult(ResultadoAbrir.Ok) : AbrirSteam(ct);
+        }
         public Task<ResultadoAbrir> AbrirClaudeAsync(CancellationToken ct) { Chamadas.Add("claude"); return Task.FromResult(ResultadoAbrir.Ok); }
     }
 

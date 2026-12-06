@@ -171,8 +171,8 @@ R18 T8 · R19 T5/T6/T12 · R20 T20 · R21 T5–T7/T11/T18 · R22 T12/T22 · R23 
 RNF T18/T19/T24.
 
 ## Revisão (preenchido por /revisar)
-- [ ] Build e testes automáticos
-- [ ] Critérios da SPEC conferidos pelo verificador
-- [ ] /code-review sem pendência importante
-- [ ] /security-review e gitleaks sem pendência
-- [ ] Revisão visual (se houver interface)
+- [x] Build e testes automáticos (77 testes do agente e 141 do app passando)
+- [x] Critérios da SPEC conferidos pelo verificador (R17 corrigido; ponta a ponta em 4G fica na T24)
+- [x] /code-review sem pendência importante (8 achados corrigidos)
+- [x] /security-review e gitleaks sem pendência (gitleaks no CI; sem pacotes vulneráveis; allowBackup desligado)
+- [x] Revisão visual (S25: tela inicial, ícone do app; o ícone da notificação usa o mesmo recurso)

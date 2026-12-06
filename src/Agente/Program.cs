@@ -10,7 +10,19 @@ var interativo = pareamento || args.Contains("--versao") || args.Contains("--met
                  || args.Contains("--conectar-teste") || (args.Length >= 2 && args[0] == "--testar");
 if (interativo) ConsoleDoAgente.Ligar(janelaPropria: pareamento);
 
+// Código de saída para decidir se segura a janela: no pareamento o fluxo do QR já esperou Enter; só segura se deu erro.
+var codigo = 1;
 try
+{
+    codigo = await ExecutarAsync();
+    return codigo;
+}
+finally
+{
+    if (interativo && (!pareamento || codigo != 0)) ConsoleDoAgente.EsperarEnterSeJanelaPropria();
+}
+
+async Task<int> ExecutarAsync()
 {
     if (args.Contains("--versao"))
     {
@@ -34,8 +46,4 @@ try
         return await ModoMqtt.ExecutarAsync(apenasTeste: true);
 
     return await ModoMqtt.ExecutarAsync(apenasTeste: false);
-}
-finally
-{
-    if (interativo) ConsoleDoAgente.EsperarEnterSeJanelaPropria();
 }

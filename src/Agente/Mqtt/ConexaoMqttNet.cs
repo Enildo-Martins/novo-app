@@ -32,6 +32,13 @@ public sealed class ConexaoMqttNet : IConexaoMqtt
 
     public async Task ConectarAsync(OpcoesMqtt o, CancellationToken ct)
     {
+        // Uma volta anterior pode ter conectado e falhado depois (publicar/assinar): fecha antes, sem avisar "caiu".
+        if (_cliente.IsConnected)
+        {
+            _desconectando = true;
+            try { await _cliente.DisconnectAsync(cancellationToken: ct); }
+            catch (Exception) when (!ct.IsCancellationRequested) { }
+        }
         _desconectando = false;
         var opcoes = new MqttClientOptionsBuilder()
             .WithTcpServer(o.Host, o.Porta)

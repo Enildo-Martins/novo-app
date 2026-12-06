@@ -1,6 +1,8 @@
 /// Implementações reais (Android) do acompanhamento em segundo plano (T21).
 library;
 
+import 'dart:ui' show Color;
+
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -46,6 +48,9 @@ class ServicoPrimeiroPlanoAndroid implements ServicoPrimeiroPlano {
         serviceTypes: [ForegroundServiceTypes.dataSync],
         notificationTitle: titulo,
         notificationText: texto,
+        notificationIcon: const NotificationIcon(
+          metaDataName: 'io.github.enildomartins.controle_pc.ICONE_NOTIFICACAO',
+        ),
       );
       return r is ServiceRequestSuccess;
     } catch (_) {
@@ -73,7 +78,7 @@ class NotificadorFinalAndroid implements NotificadorFinal {
     if (_pronto) return;
     await _plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notificacao'),
       ),
     );
     _pronto = true;
@@ -94,6 +99,7 @@ class NotificadorFinalAndroid implements NotificadorFinal {
             channelDescription: 'Avisa quando o PC termina de ligar.',
             importance: Importance.high,
             priority: Priority.high,
+            color: Color(0xFF2EC4B6),
           ),
         ),
       );

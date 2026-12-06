@@ -86,6 +86,8 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   AppLifecycleListener? _ciclo;
   Timer? _timerTomada;
   Timer? _timerRelogio;
+  Timer? _timerR3; // R3 em segundo plano (os timers de primeiro plano estão parados)
+  DateTime? _r3Agendado; // ligarPedidoEm para o qual o _timerR3 foi armado
   LeituraTomada? _leitura;
   late ResultadoEstado _estado;
   late DateTime _agora;
@@ -136,6 +138,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   }
 
   void primeiroPlano() {
+    _cancelarR3();
     acompanhamento?.voltouAoPrimeiroPlano();
     if (_descartado || ativo) return;
     _timerTomada = Timer.periodic(intervaloLeituraTomada, (_) => _lerTomada());
@@ -146,6 +149,45 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   void segundoPlano() {
     _pararTimers();
     acompanhamento?.foiParaSegundoPlano();
+    _ajustarR3();
+  }
+
+  void _cancelarR3() {
+    _timerR3?.cancel();
+    _timerR3 = null;
+    _r3Agendado = null;
+  }
+
+  /// Com o app fora da tela, os timers de 1 s não rodam; então o "O PC não
+  /// respondeu" (R3) de um Ligar/Forçar reinício acompanhado é agendado aqui,
+  /// contado a partir de [_ligarPedidoEm]. O modo não entra: o orquestrador
+  /// já detecta isso sozinho.
+  void _ajustarR3() {
+    final pedido = _ligarPedidoEm;
+    final precisa = !_descartado &&
+        !ativo &&
+        !_emModo &&
+        pedido != null &&
+        acompanhamento?.acompanhando == true;
+    if (!precisa) {
+      _cancelarR3();
+      return;
+    }
+    if (_r3Agendado == pedido) return; // já armado (ou já disparou) para este pedido
+    _cancelarR3();
+    _r3Agendado = pedido;
+    // +1 s: o estado só vira "não respondeu" quando passa de respostaLigar.
+    final restante =
+        tempos.respostaLigar - relogio.agora().difference(pedido) + const Duration(seconds: 1);
+    _timerR3 = Timer(restante.isNegative ? Duration.zero : restante, _aoVencerR3);
+  }
+
+  Future<void> _aoVencerR3() async {
+    _timerR3 = null; // _r3Agendado fica: não rearma para o mesmo pedido
+    if (_descartado || ativo || _emModo || acompanhamento?.acompanhando != true) return;
+    await _lerTomada(verificarCorte: false); // consumo atual para o texto
+    if (_descartado || ativo || _emModo) return;
+    if (_estado.estado == EstadoPc.naoRespondeu) acompanhamento?.falhar(_estado.texto);
   }
 
   void _pararTimers() {
@@ -182,6 +224,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
     }
     _estado = e;
     notifyListeners();
+    _ajustarR3();
     if (verificarCorte) {
       unawaited(controle.verificarCortePendente(e).then((cortou) {
         if (cortou) return _lerTomada(verificarCorte: false);
@@ -311,6 +354,7 @@ class InicioControlador extends ChangeNotifier implements InicioVisao {
   void dispose() {
     _descartado = true;
     _pararTimers();
+    _cancelarR3();
     _ciclo?.dispose();
     _subInternet?.cancel();
     cliente.removeListener(_aoMudarCliente);

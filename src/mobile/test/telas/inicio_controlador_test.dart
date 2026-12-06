@@ -2,8 +2,10 @@ import 'package:controle_pc/nucleo/energia/controle_de_energia.dart';
 import 'package:controle_pc/nucleo/estado/estado_pc.dart';
 import 'package:controle_pc/nucleo/protocolo/modelos.dart';
 import 'package:controle_pc/nucleo/tomada/leitura_tomada.dart';
+import 'package:controle_pc/nucleo/configuracao/configuracao.dart';
 import 'package:controle_pc/servicos/conectividade.dart';
 import 'package:controle_pc/servicos/mqtt/cliente_pc.dart';
+import 'package:controle_pc/servicos/segundo_plano.dart';
 import 'package:controle_pc/servicos/tomada/tomada_simulada.dart';
 import 'package:controle_pc/telas/inicio_controlador.dart';
 import 'package:flutter/foundation.dart';
@@ -53,6 +55,20 @@ class _Marcas implements ArmazemDeMarcas {
   Future<void> gravarDesligamentoPendente(DateTime q) async => marca = q;
   @override
   Future<void> apagarDesligamentoPendente() async => marca = null;
+}
+
+class _Servico implements ServicoPrimeiroPlano {
+  @override
+  Future<bool> iniciar({required String titulo, required String texto}) async => true;
+  @override
+  Future<void> parar() async {}
+}
+
+class _Notificador implements NotificadorFinal {
+  final List<(String, String?)> mostradas = [];
+  @override
+  Future<void> mostrar({required String titulo, String? texto}) async =>
+      mostradas.add((titulo, texto));
 }
 
 void main() {
@@ -132,6 +148,77 @@ void main() {
     expect(leituras, 3);
     c2.dispose();
     c.dispose();
+  });
+
+  group('R3 em segundo plano (acompanhamento)', () {
+    late _Notificador notif;
+    late SegundoPlano sp;
+    late InicioControlador cs;
+    const resposta = Duration(minutes: 2);
+
+    setUp(() {
+      notif = _Notificador();
+      sp = SegundoPlano(servico: _Servico(), notificador: notif, agora: relogio.agora);
+      cs = InicioControlador(
+        cliente: cliente,
+        tomada: tomada,
+        conectividade: _Conn(),
+        controle: ControleDeEnergia(
+          tomada: tomada, canal: cliente, relogio: relogio, armazem: _Marcas(),
+        ),
+        relogio: relogio,
+        limiteDesligadoW: 5,
+        tempos: const Tempos(respostaLigar: resposta),
+        acompanhamento: sp,
+      );
+    });
+
+    testWidgets('Ligar e sair da tela: sem resposta, avisa "O PC não respondeu" com o consumo',
+        (t) async {
+      cs.primeiroPlano();
+      await t.pump();
+      await cs.ligar();
+      tomada.definirConsumoManual(85);
+      cs.segundoPlano();
+      expect(notif.mostradas, isEmpty);
+
+      relogio.t = relogio.t.add(resposta + const Duration(seconds: 2));
+      await t.pump(resposta + const Duration(seconds: 2));
+      await t.pump();
+
+      expect(notif.mostradas, hasLength(1));
+      expect(notif.mostradas.single.$1, 'Erro ao ligar o PC');
+      expect(notif.mostradas.single.$2, contains('não respondeu'));
+      expect(notif.mostradas.single.$2, contains('85 W'));
+      expect(sp.acompanhando, isFalse);
+      cs.dispose();
+    });
+
+    testWidgets('voltar à tela antes do prazo cancela o aviso de segundo plano', (t) async {
+      cs.primeiroPlano();
+      await t.pump();
+      await cs.ligar();
+      tomada.definirConsumoManual(85);
+      cs.segundoPlano();
+      cs.primeiroPlano();
+      relogio.t = relogio.t.add(resposta + const Duration(seconds: 2));
+      await t.pump(resposta + const Duration(seconds: 2));
+      expect(notif.mostradas, isEmpty);
+      cs.dispose();
+    });
+
+    testWidgets('o PC responde antes do prazo: sem aviso de erro', (t) async {
+      cs.primeiroPlano();
+      await t.pump();
+      await cs.ligar();
+      tomada.definirConsumoManual(85);
+      cs.segundoPlano();
+      relogio.t = relogio.t.add(const Duration(seconds: 30));
+      cliente.novoStatus(relogio.agora()); // PC ligou; concluir() notifica "PC pronto"
+      await t.pump(resposta + const Duration(seconds: 5));
+      expect(notif.mostradas.where((m) => m.$1 == 'Erro ao ligar o PC'), isEmpty);
+      cs.dispose();
+    });
   });
 }
 
