@@ -122,9 +122,11 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   agendada no logon com privilégio elevado, confere/instala o PawnIO, e mostra como ativar o login automático
   (Sysinternals Autologon) e "Restore on AC Power Loss = Power On". *Conferir:* reiniciar o PC → agente aparece
   online no MQTTX sem abrir nada. (R23)
+  *Pendência da T12:* o agente virou `Exe` para o `--parear` ter console; voltar a `WinExe` e abrir console só no
+  `--parear` (`AllocConsole`), senão aparece uma janela preta a cada logon.
 
 ### D. App Android — núcleo
-- [ ] **T14** (T) — Máquina de estados do PC: Desligado / Ligando / Ligado / Travado? / Sem contato desde HH:MM /
+- [x] **T14** (T) — Máquina de estados do PC: Desligado / Ligando / Ligado / Travado? / Sem contato desde HH:MM /
   Tomada sem conexão / Sem internet no celular, a partir de consumo, limite, `pc/online`, horário do último status e
   conectividade. *Conferir:* testes com `fake_async` para cada transição (3 min, 60 s). (R2, R3, R4, R6, R7, R8, R9)
 - [ ] **T15** (T) — Regras de energia: Ligar (ligar, ou ciclo se já ligada), Desligar/Reiniciar só com confirmação,
