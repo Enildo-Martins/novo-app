@@ -119,7 +119,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 - [x] **T12** — Configuração e pareamento: `Agente --parear` gera a chave, guarda a config protegida com DPAPI e
   mostra o QR (broker, credencial do celular, chave). *Conferir:* QR aparece e o arquivo de config não tem a chave em
   texto puro. (R19, R22)
-- [ ] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa
+- [x] **T13** — `scripts\Instalar.ps1` (UTF-8 com BOM): publica, copia para `%LOCALAPPDATA%\novo-app`, cria tarefa
   agendada no logon com privilégio elevado, confere/instala o PawnIO, e mostra como ativar o login automático
   (Sysinternals Autologon) e "Restore on AC Power Loss = Power On". *Conferir:* reiniciar o PC → agente aparece
   online no MQTTX sem abrir nada. (R23)
@@ -137,21 +137,21 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   "Claude aberto" ou erro em 1 min. *Conferir:* testes com agente e tomada falsos. (R14, R15, R16, N3)
 
 ### E. App Android — serviços e telas
-- [ ] **T17** — `TomadaService` + `TomadaSimulada` (consumo e online controláveis numa tela de depuração só no build
+- [x] **T17** — `TomadaService` + `TomadaSimulada` (consumo e online controláveis numa tela de depuração só no build
   debug). *Conferir:* na tela de depuração, ligar/desligar a simulada muda o estado no núcleo. (R1, R8)
-- [ ] **T18** — Cliente MQTT do app (TLS, envelope da T6): recebe status/online, envia comandos; conecta só com a
+- [x] **T18** — Cliente MQTT do app (TLS, envelope da T6): recebe status/online, envia comandos; conecta só com a
   tela em primeiro plano e desconecta ao sair. *Conferir:* com o agente real, métricas aparecem e atualizam a cada
   10 s; `adb shell dumpsys activity services` sem nada do app após sair. (R5, R9, R21, RNF bateria)
-- [ ] **T19** — Tela Início conforme a direção visual: faixa de estado, consumo, métricas, botões habilitados pelo
+- [x] **T19** — Tela Início conforme a direção visual: faixa de estado, consumo, métricas, botões habilitados pelo
   estado, "Forçar reinício" só em "Travado?", diálogos de confirmação (aviso de trabalho não salvo no forçar).
   *Conferir:* percorrer todos os estados com a tomada simulada e o agente real; abrir em até 2 s. (R1–R16)
-- [ ] **T20** — Bloqueio com digital/PIN (`local_auth`) ao abrir e ao voltar após 5 min em segundo plano.
+- [x] **T20** — Bloqueio com digital/PIN (`local_auth`) ao abrir e ao voltar após 5 min em segundo plano.
   *Conferir:* no S25, abrir pede digital; voltar em < 5 min não pede; após 5 min pede. (R20)
-- [ ] **T21** — Acompanhamento em segundo plano após Ligar/modo/Forçar reinício: serviço em primeiro plano
+- [x] **T21** — Acompanhamento em segundo plano após Ligar/modo/Forçar reinício: serviço em primeiro plano
   (`dataSync`) com notificação fixa "Ligando o PC…", para sozinho ao terminar, dar erro ou em 5 min; notificação final
   "PC pronto — Steam aberta" ou o erro. *Conferir:* sair do app logo após "Modo jogo" → notificação chega; depois,
   `dumpsys` sem serviço. (R17, R17a)
-- [ ] **T22** — Assistente de primeira configuração: ler o QR do agente, credencial da Tuya e id da tomada, calibrar
+- [x] **T22** — Assistente de primeira configuração: ler o QR do agente, credencial da Tuya e id da tomada, calibrar
   o limite "desligado" (média de 30 s com o PC desligado + margem), tempos editáveis; tudo no armazenamento seguro.
   *Conferir:* app recém-instalado abre no assistente; ao final, Início funciona. (R22, N4)
 

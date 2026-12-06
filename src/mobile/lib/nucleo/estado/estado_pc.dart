@@ -29,6 +29,8 @@ class EntradasDoEstado {
     required this.agenteOnline,
     required this.ligarPedidoEm,
     required this.agora,
+    this.semContato = limiteSemContato,
+    this.respostaLigar = limiteRespostaLigar,
   });
 
   final bool internetNoCelular;
@@ -48,6 +50,10 @@ class EntradasDoEstado {
   /// limpar quando o agente responder ou o fluxo terminar.
   final DateTime? ligarPedidoEm;
   final DateTime agora;
+
+  /// Tempos configuráveis (T22); o padrão são as constantes acima.
+  final Duration semContato;
+  final Duration respostaLigar;
 }
 
 class ResultadoEstado {
@@ -104,7 +110,7 @@ ResultadoEstado calcularEstado(EntradasDoEstado e) {
 
   final status = e.ultimoStatusEm;
   final idade = status == null ? null : e.agora.difference(status);
-  final agenteRespondendo = idade != null && idade <= limiteSemContato;
+  final agenteRespondendo = idade != null && idade <= e.semContato;
   final tomadaOff = e.tomadaOnline == false;
 
   if (agenteRespondendo) {
@@ -135,7 +141,7 @@ ResultadoEstado calcularEstado(EntradasDoEstado e) {
     }
     final ligar = e.ligarPedidoEm;
     if (ligar != null) {
-      if (e.agora.difference(ligar) <= limiteRespostaLigar) {
+      if (e.agora.difference(ligar) <= e.respostaLigar) {
         return const ResultadoEstado(
           estado: EstadoPc.ligando,
           texto: 'Ligando…',
@@ -147,7 +153,7 @@ ResultadoEstado calcularEstado(EntradasDoEstado e) {
         podeForcarReinicio: true,
       );
     }
-    if (idade != null && idade <= limiteRespostaLigar) {
+    if (idade != null && idade <= e.respostaLigar) {
       return ResultadoEstado(
         estado: EstadoPc.semContato,
         texto: 'Sem contato desde ${_hhmm(status!)}',

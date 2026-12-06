@@ -50,6 +50,7 @@ class OrquestradorDeModo {
     required this.relogio,
     required this.estadoAtual,
     required this.aguardarResposta,
+    this.respostaLigar = limiteRespostaLigar,
   });
 
   final ControleDeEnergia controle;
@@ -57,6 +58,7 @@ class OrquestradorDeModo {
   final Relogio relogio;
   final ResultadoEstado Function() estadoAtual;
   final AguardarResposta aguardarResposta;
+  final Duration respostaLigar;
 
   Stream<EtapaModo> executar(Modo modo) async* {
     var estado = estadoAtual();
@@ -85,7 +87,7 @@ class OrquestradorDeModo {
       }
       yield const EtapaModo(TipoEtapa.aguardandoAgente, 'Aguardando o PC…');
       while (estadoAtual().estado != EstadoPc.ligado) {
-        if (relogio.agora().difference(pedidoEm) >= limiteRespostaLigar) {
+        if (relogio.agora().difference(pedidoEm) >= respostaLigar) {
           yield const EtapaModo(TipoEtapa.erro, 'O PC não respondeu');
           return;
         }

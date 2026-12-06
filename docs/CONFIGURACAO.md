@@ -25,3 +25,14 @@ Uso esperado: o agente fica conectado só com o PC ligado e o app só com a tela
 
 ## 2. Nuvem da tomada — Tuya
 Fica para a T23, depois de comprar a tomada. Os termos do plano grátis da Tuya precisam ser conferidos e anotados aqui.
+
+## 3. PC voltar sozinho após queda de energia
+1. **BIOS/UEFI:** "Restore on AC Power Loss" = **Power On** (o nome varia: "AC Back", "After Power Loss").
+2. **Login automático:** [Sysinternals Autologon](https://learn.microsoft.com/sysinternals/downloads/autologon) →
+   usuário, domínio (nome do PC) e a **senha** da conta (não o PIN) → Enable.
+   - Se o Autologon disser que a senha está errada e a conta usa só PIN/Windows Hello, o Windows está no modo
+     "somente Windows Hello", que bloqueia a senha. Desligue no PowerShell como administrador e tente de novo:
+     `Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device' -Name DevicePasswordLessBuildVersion -Value 0`
+     (para voltar: `-Value 2`).
+   - Não redefina a senha da conta local com `net user` ou por outro administrador: o Windows perde as chaves DPAPI e
+     o pareamento do agente (`config.dat`) deixa de abrir. Troque a senha por Configurações → Contas → Opções de entrada.

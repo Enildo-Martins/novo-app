@@ -15,7 +15,23 @@ cd novo-app
 .\scripts\Instalar.ps1
 ```
 
+
 Ou baixe a versão pronta em [Releases](https://github.com/<usuario>/novo-app/releases).
+
+### Instalar o agente no PC (Windows)
+Pré-requisitos: .NET SDK 10 e o broker MQTT configurado (`docs/CONFIGURACAO.md`).
+```powershell
+.\scripts\Instalar.ps1      # pede administrador; compila, copia para %LOCALAPPDATA%\novo-app\bin e cria a tarefa
+.\scripts\Desinstalar.ps1   # remove tarefa, processo e bin\ (pergunta antes de apagar o pareamento)
+```
+O script cria a tarefa agendada "novo-app agente" (logon do usuário, privilégio elevado, reinicia se falhar),
+oferece o pareamento e a instalação do driver PawnIO (`winget install --id namazso.PawnIO -e`), e mostra como ativar o
+login automático (Sysinternals Autologon) e a opção da BIOS "Restore on AC Power Loss = Power On". O agente roda sem
+janela; log em `%LOCALAPPDATA%\novo-app\agente.log`.
+
+Modos de linha de comando (`%LOCALAPPDATA%\novo-app\bin\Agente.exe`): `--parear` e `--mostrar-qr` abrem uma janela
+própria de console; `--versao`, `--metricas`, `--testar`, `--conectar-teste` escrevem no terminal de onde foram
+chamados (o PowerShell não espera um WinExe: para esperar, use `Start-Process -Wait`).
 
 ## Como usar
 <passos curtos>
