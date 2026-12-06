@@ -34,6 +34,7 @@ Não é: o PC precisa ficar ligado o tempo todo ou alguém em casa tem que ligá
 - Desligamento automático quando o PC ficar parado X minutos depois de ligado pelo app.
 - Ligar por Wake-on-LAN com uma ESP32 (alternativa sem tomada).
 - Ligar em horário agendado (BIOS/RTC).
+- Se o PC ligar sozinho sem pedido do app (ex.: luz voltou), avisar e desligar após alguns minutos.
 - Abrir outros apps escolhidos por mim.
 
 ## Plataforma e restrições
