@@ -1,0 +1,20 @@
+[
+  {
+    "chave": "1DXDuFkMMHGv3eKbgMmUxdMF9NPDZJrbRHOdR2s4AWA=",
+    "topico": "controlepc/0123456789abcdef/status",
+    "envelope": "{\u0022v\u0022:1,\u0022n\u0022:\u002276vBjUe/1K\\u002BRlktc\u0022,\u0022c\u0022:\u002242JikNy0z7LbtXsoSKuknTagMJKZXJCEB3qfFLq0c/hrtd6lL7CamgwA2W\\u002BF0daepliOeBVuXqVInkc8r0lyAJNwzSwTzHGmgAckU4s2liQgN89BJ4Vk8mWO75Qta5O4e7KA0mGG2lbyHqhXVQOb4OvIUGrWKVRxoNN27r3xTMrpYDuXoTMrUIumMelpdPzqfsg03H6FuWges6GUDjcY7uw2yy6Y92HxiTO8H/ee5CeXM09AFy/pfyS5UI6TmxESXZeTET9Str3SJUI=\u0022}",
+    "texto": "{\u0022id\u0022:\u00226f1c2b9e-1d3a-4c55-9a52-0b1c7d2e8f10\u0022,\u0022ts\u0022:1765030000000,\u0022cpuTempC\u0022:52.5,\u0022gpuTempC\u0022:null,\u0022cpuUsoPct\u0022:12.3,\u0022memUsoPct\u0022:41.0,\u0022discos\u0022:[{\u0022nome\u0022:\u0022C:\u0022,\u0022livreGB\u0022:120.4,\u0022totalGB\u0022:476.3}]}"
+  },
+  {
+    "chave": "1DXDuFkMMHGv3eKbgMmUxdMF9NPDZJrbRHOdR2s4AWA=",
+    "topico": "controlepc/0123456789abcdef/cmd",
+    "envelope": "{\u0022v\u0022:1,\u0022n\u0022:\u0022AIYQvnG7qavcz5cj\u0022,\u0022c\u0022:\u0022KuIKLKIE3Z4lbEWNu85A\\u002BYzDwnLkk3SDWFKkVxAYh7ccTEt\\u002BngvLYqUTcUrcVkNziPg8LhvSNKhIns\\u002BJ4jeG2CulM2Yn6sN9kAllqnNOm29a0nq18IaPsJMfjsnpK6S5jc7NVS0=\u0022}",
+    "texto": "{\u0022id\u0022:\u00220a8f3c11-7b64-4e0d-8f3a-5d9e2c4b6a71\u0022,\u0022ts\u0022:1765030005000,\u0022acao\u0022:\u0022abrir_steam\u0022}"
+  },
+  {
+    "chave": "1DXDuFkMMHGv3eKbgMmUxdMF9NPDZJrbRHOdR2s4AWA=",
+    "topico": "controlepc/0123456789abcdef/resp",
+    "envelope": "{\u0022v\u0022:1,\u0022n\u0022:\u0022jga7j5YADpCu\\u002BuEx\u0022,\u0022c\u0022:\u0022fjTmPva0iusR77oETg6NjxOgLeH4WZtDiyyf749\\u002B87PsIT/4f47CWugQ2nCkDseGMs68Z8jjRsR105KXVUvV9OlDmCnorAB\\u002BoSCyBpCXhKvxsL37sCHpP2upSREPAoI5\\u002Bv1xe2srN1VmeBcWRpVa/WfDk\\u002BmlJkzxSzodRrkZGjtgNQyR3XC4i2XdPb3W3dESRV8N2wW0WQXlYE/UfKpo5nM2DQ==\u0022}",
+    "texto": "{\u0022id\u0022:\u0022c3d2e1f0-9a8b-4c7d-a6e5-f4d3c2b1a0e9\u0022,\u0022ts\u0022:1765030006000,\u0022ref\u0022:\u00220a8f3c11-7b64-4e0d-8f3a-5d9e2c4b6a71\u0022,\u0022acao\u0022:\u0022abrir_steam\u0022,\u0022resultado\u0022:\u0022ok\u0022}"
+  }
+]
