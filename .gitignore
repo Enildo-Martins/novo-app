@@ -8,3 +8,9 @@ obj/
 *.pfx
 .vs/
 .vscode/
+
+*.user
+*.suo
+TestResults/
+[Dd]ebug/
+[Rr]elease/
