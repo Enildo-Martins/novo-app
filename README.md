@@ -61,6 +61,7 @@ chamados (o PowerShell não espera um WinExe: para esperar, use `Start-Process -
 | [flutter_foreground_task](https://pub.dev/packages/flutter_foreground_task) | Dev-hwang | https://github.com/Dev-hwang/flutter_foreground_task | Serviço em primeiro plano para manter a conexão e os alertas | MIT |
 | [flutter_local_notifications](https://pub.dev/packages/flutter_local_notifications) | Michael Bui | https://github.com/MaikuB/flutter_local_notifications | Notificações de alerta (PC offline, temperatura alta) | BSD-3-Clause |
 | [IBM Plex](https://github.com/IBM/plex) (Sans e Mono) | IBM Corp. | https://github.com/IBM/plex | Fontes do app | SIL OFL 1.1 |
+| Ícone do app (monitor com botão de ligar e Wi-Fi) | Enildo Martins | `src/mobile/assets/icone/icone.png` | Ícone do app e das notificações (gerados por `scripts/gerar_icones.py`) | Do autor do projeto |
 | [EMQX Cloud](https://www.emqx.com/en/cloud) | EMQX | https://www.emqx.com/en/cloud | Broker MQTT na nuvem (serviço, não é código incluído) | Termos de serviço do EMQX Cloud |
 
 ## Licença

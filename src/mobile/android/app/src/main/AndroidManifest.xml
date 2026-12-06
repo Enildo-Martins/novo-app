@@ -11,6 +11,9 @@
         android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <meta-data
+            android:name="io.github.enildomartins.controle_pc.ICONE_NOTIFICACAO"
+            android:resource="@drawable/ic_notificacao"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
