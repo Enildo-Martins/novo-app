@@ -14,3 +14,24 @@ obj/
 TestResults/
 [Dd]ebug/
 [Rr]elease/
+
+# Flutter / Android (src/mobile)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.idea/
+local.properties
+**/android/.gradle/
+**/android/captures/
+**/android/gradle-wrapper.jar
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+key.properties
+*.jks
+*.keystore
