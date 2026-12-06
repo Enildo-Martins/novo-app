@@ -84,11 +84,11 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 <!-- (T) = teste antes do código. (G) = pode ir para o Gemini. Cada tarefa diz como conferir. -->
 
 ### A. Ambiente e esqueleto
-- [ ] **T1** — Instalar Flutter SDK e Android SDK (Android Studio ou command-line tools), ativar depuração USB no S25.
+- [x] **T1** — Instalar Flutter SDK e Android SDK (Android Studio ou command-line tools), ativar depuração USB no S25.
   *Conferir:* `flutter doctor` sem erro em Flutter/Android e `flutter devices` lista o S25. (R—)
 - [x] **T2** (G) — Esqueleto do agente: `src/Agente.slnx`, `src/Agente` (.NET 10, `WinExe`), `src/Agente.Tests`
   (xUnit), `.gitignore` de .NET. *Conferir:* `dotnet build src/Agente.slnx` e `dotnet test src/Agente.slnx` passam. (R—)
-- [ ] **T3** — Esqueleto Flutter em `src/mobile` (Android só, `applicationId` definido, minSdk 29, pt-BR, tema e
+- [x] **T3** — Esqueleto Flutter em `src/mobile` (Android só, `applicationId` definido, minSdk 29, pt-BR, tema e
   fontes IBM Plex da direção visual), `.gitignore` de Flutter; atualizar comandos no `AGENTS.md`.
   *Conferir:* `flutter test` passa e `flutter run` abre a tela vazia no S25. (R—)
 - [ ] **T4** (G) — CI no GitHub Actions: build + testes do agente (windows-latest) e `flutter analyze` + `flutter test`
