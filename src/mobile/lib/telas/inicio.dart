@@ -220,6 +220,8 @@ class _Corpo extends StatelessWidget {
     final e = c.estado;
     final st = c.status;
     if (!e.mostrarMetricas || st == null) {
+      // Só repete o texto quando ele diz mais que a palavra grande (ex.: "Sem contato desde 14:05").
+      if (e.texto == _palavra(e.estado)) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.all(16),
         child: Align(
@@ -230,14 +232,14 @@ class _Corpo extends StatelessWidget {
     }
     String temp(double? v) => v == null ? '—' : '${_num(v)} °C';
     final linhas = <(String, String)>[
-      ('CPU', temp(st.cpuTempC)),
-      ('GPU', temp(st.gpuTempC)),
-      ('CPU uso', '${_num(st.cpuUsoPct)} %'),
-      ('Memória', '${_num(st.memUsoPct)} %'),
+      ('Temperatura da CPU', temp(st.cpuTempC)),
+      ('Temperatura da GPU', temp(st.gpuTempC)),
+      ('Uso da CPU', '${_num(st.cpuUsoPct)} %'),
+      ('Uso da memória', '${_num(st.memUsoPct)} %'),
       for (final d in st.discos)
         (
-          'Disco ${d.nome}',
-          '${_num(d.livreGB)} GB livres'
+          'Livre no disco ${d.nome}',
+          '${_num(d.livreGB)} GB'
               '${d.totalGB > 0 ? ' · ${_num(d.livreGB / d.totalGB * 100)} %' : ''}',
         ),
     ];

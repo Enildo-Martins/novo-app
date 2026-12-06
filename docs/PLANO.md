@@ -139,10 +139,10 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
 ### E. App Android — serviços e telas
 - [x] **T17** — `TomadaService` + `TomadaSimulada` (consumo e online controláveis numa tela de depuração só no build
   debug). *Conferir:* na tela de depuração, ligar/desligar a simulada muda o estado no núcleo. (R1, R8)
-- [ ] **T18** — Cliente MQTT do app (TLS, envelope da T6): recebe status/online, envia comandos; conecta só com a
+- [x] **T18** — Cliente MQTT do app (TLS, envelope da T6): recebe status/online, envia comandos; conecta só com a
   tela em primeiro plano e desconecta ao sair. *Conferir:* com o agente real, métricas aparecem e atualizam a cada
   10 s; `adb shell dumpsys activity services` sem nada do app após sair. (R5, R9, R21, RNF bateria)
-- [ ] **T19** — Tela Início conforme a direção visual: faixa de estado, consumo, métricas, botões habilitados pelo
+- [x] **T19** — Tela Início conforme a direção visual: faixa de estado, consumo, métricas, botões habilitados pelo
   estado, "Forçar reinício" só em "Travado?", diálogos de confirmação (aviso de trabalho não salvo no forçar).
   *Conferir:* percorrer todos os estados com a tomada simulada e o agente real; abrir em até 2 s. (R1–R16)
 - [ ] **T20** — Bloqueio com digital/PIN (`local_auth`) ao abrir e ao voltar após 5 min em segundo plano.

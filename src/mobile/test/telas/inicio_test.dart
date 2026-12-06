@@ -98,7 +98,7 @@ void main() {
     await _abrir(t, _Falso(_ligado, status: _status));
     expect(find.byKey(const Key('metricas')), findsOneWidget);
     expect(find.text('55 °C'), findsOneWidget);
-    expect(find.text('100 GB livres · 25 %'), findsOneWidget);
+    expect(find.text('100 GB · 25 %'), findsOneWidget);
     expect(_habilitado(t, 'ligar'), isFalse);
     expect(_habilitado(t, 'desligar'), isTrue);
   });
