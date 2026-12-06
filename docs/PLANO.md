@@ -137,7 +137,7 @@ Base: [SPEC.md](SPEC.md) (aprovada) e [PESQUISA.md](PESQUISA.md).
   "Claude aberto" ou erro em 1 min. *Conferir:* testes com agente e tomada falsos. (R14, R15, R16, N3)
 
 ### E. App Android — serviços e telas
-- [ ] **T17** — `TomadaService` + `TomadaSimulada` (consumo e online controláveis numa tela de depuração só no build
+- [x] **T17** — `TomadaService` + `TomadaSimulada` (consumo e online controláveis numa tela de depuração só no build
   debug). *Conferir:* na tela de depuração, ligar/desligar a simulada muda o estado no núcleo. (R1, R8)
 - [ ] **T18** — Cliente MQTT do app (TLS, envelope da T6): recebe status/online, envia comandos; conecta só com a
   tela em primeiro plano e desconecta ao sair. *Conferir:* com o agente real, métricas aparecem e atualizam a cada
